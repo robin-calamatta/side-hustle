@@ -29,6 +29,12 @@ It prints your address, like `https://side-hustle.YOURNAME.workers.dev`. Then:
 - **TV:** open `/tv` on that address, and press OK or click once to turn the sound on.
 - **Phones:** scan the code. Later, open the installed app and use one-tap join, scan or the 4-letter code.
 
+## The public address
+
+`pages/` is a tiny Cloudflare Pages project that gives the game its own `pages.dev` address. It passes everything to the
+`side-hustle` Worker, so the Worker must be deployed first. In Cloudflare: Workers & Pages, Create, Pages, import this repo,
+root directory `pages`, output directory `public`, no build command.
+
 Port 1002 is only for running it at home; the deployed site uses normal https.
 
 To deploy on every push instead: put this folder in a GitHub repo, then in the Cloudflare dashboard go to
