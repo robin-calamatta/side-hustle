@@ -11,6 +11,7 @@ export default {
     const url = new URL(req.url), path = url.pathname;
 
     if (path === "/api/rooms" && req.method === "POST") {
+      await req.arrayBuffer(); // Finish reading the request, or a proxy in front can drop the connection.
       for (let i = 0; i < 8; i++) {
         const code = newCode(), key = crypto.randomUUID();
         if (await env.ROOM.get(env.ROOM.idFromName(code)).open(code, key)) return json({ code, key });
