@@ -1,0 +1,20 @@
+@font-face{font-family:Bowlby;src:url(/fonts/bowlby-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Familjen;font-weight:500;src:url(/fonts/familjen-grotesk-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Familjen;font-weight:700;src:url(/fonts/familjen-grotesk-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Kalam;font-weight:400;src:url(/fonts/kalam-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Kalam;font-weight:700;src:url(/fonts/kalam-latin-700-normal.woff2) format("woff2");font-display:swap}
+:root{--ink:#2a1230;--plum:#43204d;--tomato:#ef4a2f;--gold:#ffb91d;--teal:#12938c;--cream:#fff3dc;--pink:#ff8db0;--sky:#5cc3ea;--lime:#9ccb3b;--paper:#fbe7b2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Familjen,system-ui,sans-serif;font-weight:500;color:var(--ink);-webkit-font-smoothing:antialiased}
+.d{font-family:Bowlby,Impact,sans-serif;font-weight:400}
+/* avatar parts */
+.av{display:block;overflow:visible}
+.av .bod{transform-origin:50px 100px;animation:breathe 2.4s ease-in-out infinite}
+.av .eyes{transform-origin:50px 48px;animation:blink 4.7s infinite}
+@keyframes breathe{50%{transform:scale(1.035,.965)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@media (prefers-reduced-motion:reduce){.av .bod,.av .eyes{animation:none}}
+/* install button */
+[data-install].loading{background-image:linear-gradient(rgba(42,18,48,.25),rgba(42,18,48,.25));background-repeat:no-repeat;background-size:0 100%;animation:load 32s linear forwards}@keyframes load{to{background-size:100% 100%}}
+.inst{position:fixed;left:0;top:0;right:0;bottom:0;z-index:50;background:rgba(18,6,24,.8);display:flex;align-items:center;justify-content:center;padding:18px}.inst>div{background:var(--cream);color:var(--ink);border:8px solid var(--ink);border-radius:28px;padding:30px 24px 24px;max-width:420px;width:100%;text-align:center;font-weight:700;font-size:20px;animation:rise2 .3s cubic-bezier(.3,1.4,.5,1)}@keyframes rise2{from{transform:translateY(80px);opacity:0}}
+.inst button{display:block;width:100%;margin-top:24px;border:0;border-radius:16px;background:var(--gold);color:var(--ink);font:700 21px Familjen;padding:16px}.hop2{display:flex;align-items:center;justify-content:center;gap:16px}.hop2 i{flex:1;font-style:normal}.hop2 b{display:block;line-height:1.15;margin-top:8px}.hop2 em{font-style:normal;font-size:38px}.hop2 svg{display:block;margin:0 auto;color:var(--tomato);animation:nudge 1.2s ease-in-out infinite}.hop2 em+i svg{animation-delay:.6s}@keyframes nudge{50%{transform:translateY(-8px)}}
