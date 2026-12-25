@@ -1,5 +1,7 @@
 # Side Hustle
 
+**Play it: https://playsidehustle.pages.dev** (TV screen: https://playsidehustle.pages.dev/tv)
+
 A party game for 3 to 10 people. The TV runs a silly game show, and every phone has a secret mission.
 
 ## Play tonight on your own Wi-Fi (no account)

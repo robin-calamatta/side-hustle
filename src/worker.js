@@ -10,6 +10,9 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url), path = url.pathname;
 
+    // The Worker's own address forwards pages to the public one, so links and installs all end up in one place.
+    if (env.HOME && url.hostname.endsWith(".workers.dev") && req.method === "GET" && ["/", "/play", "/tv"].includes(path)) return Response.redirect(env.HOME + path + url.search, 302);
+
     if (path === "/api/rooms" && req.method === "POST") {
       await req.arrayBuffer(); // Finish reading the request, or a proxy in front can drop the connection.
       for (let i = 0; i < 8; i++) {
