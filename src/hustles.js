@@ -47,7 +47,7 @@ export const TIP = {
   fidget: "Just keep tapping different answers. Look casual.", dark: "In the last 8 seconds the lights go out. Get them to move then.", shadow: "Watch where they go, or bring them to you.", repel: "Make your answer sound terrible to them.", exact: "Count heads on the TV and move people around.",
   unanimous: "Everyone, same answer. Good luck.", rock: "Stay put. Get everyone else to move.", peace: "Keep everyone calm and unsuspicious.", dance: "Talk them into it, then talk them out of it.", self: "Make the case for yourself.",
 };
-export const SPOKEN_TIP = "Do it out loud, then tap “I did it”. The room votes on whether it happened.";
+export const SPOKEN_TIP = "The game can't hear you. Do it out loud, then tap “I did it”. The room votes.";
 
 // Why it worked or didn't, shown when the missions are revealed.
 const times = (n) => (n === 0 ? "never switched" : n === 1 ? "switched once" : `switched ${n} times`), people = (n) => (n === 1 ? "1 person" : `${n} people`);

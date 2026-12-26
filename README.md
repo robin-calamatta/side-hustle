@@ -42,7 +42,7 @@ Port 1002 is only for running it at home; the deployed site uses normal https.
 To deploy on every push instead: put this folder in a GitHub repo, then in the Cloudflare dashboard go to
 Workers & Pages, create from that repo, and use `npm install` as the build command and `npx wrangler deploy` as the deploy command.
 
-After changing files in `public/`, bump `sh-3` in `public/sw.js`, then `npm run deploy` again.
+After changing files in `public/`, bump `sh-4` in `public/sw.js`, then `npm run deploy` again.
 
 ## TV tips
 

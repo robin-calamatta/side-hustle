@@ -60,7 +60,7 @@ const LESSON = {
   note: { tone: "file", h: "Now your secret mission", say: ["Next, everyone gets a secret mission. That's where the big points are.", "Hold the red note on your phone to read it. Don't show anyone!"] },
   switch: { tone: "tot", how: "PRACTICE 2: argue out loud, then switch your answer", say: ["The practice mission was: get someone to change their answer.", "So talk! Convince people. You can switch answers any time.", "Go on, everyone tap the other answer."] },
   bust: { tone: "verdict", h: "I've got a secret mission too", say: ["Now watch me. I'm up to something.", "So... what's that brown stuff you pour on mashed potatoes?", "Go on. Say it. Say the word!", "Hit BUSTED on your phone, and guess my mission."] },
-  score: { tone: "draft", h: "How you score", say: ["Finish your mission for the most points.", "Catch someone else's, or be on the popular answer, for a bit more.", "Most points at the end wins. That's it!"] },
+  score: { tone: "draft", h: "How you score", say: ["Finish your mission for the most points.", "I can't hear you! If your mission is out loud, tap “I did it” afterwards.", "Catch someone else's, or be on the popular answer, for a bit more.", "Most points at the end wins. That's it!"] },
 };
 function tell(lines) { let t = 0; lines.forEach((l) => { later(t, () => say(l)); t += 1700 + l.length * 68; }); }
 function placePicks(L) { const by = {}, wait = []; all().forEach((id) => { const o = L.picks[id]; if (o === undefined) wait.push(id); else (by[o] = by[o] || []).push(id); }); const B = optBox(2); for (const o in by) by[o].forEach((id, i) => { const n = by[o].length, per = Math.min(n, 5), r = Math.floor(i / 5), step = Math.min(150, B(+o).w / per); place(id, B(+o).c + (i % 5 - (Math.min(5, n - r * 5) - 1) / 2) * step, 766 - r * 140, .8, L.in.includes(id) ? "ok" : "talk", 700 - r * 10); }); if (wait.length) row(wait, 520, .7, "talk", 500, 1420); }
@@ -138,6 +138,7 @@ const SC = {
     ready(); A.play("show"); const c = V.cur, r = c.res; onOptions(() => ""); A.sfx("drum");
     later(1300, () => { scene.querySelectorAll(".op").forEach((e, i) => { const n = c.act.filter((id) => c.picks[id] === i).length; e.className = e.className.replace(" up", "") + (r.win.includes(i) ? " win" : " lose"); e.insertAdjacentHTML("beforeend", `<div class="n d pop">${n}</div>`); }); onOptions((id, o) => (r.win.includes(o) ? "joy" : "")); A.sfx(r.tie ? "lose" : "win"); if (!r.tie) confetti(80); over.innerHTML = `<div class="how pop" style="top:466px;font-size:44px;left:300px;width:1320px;text-shadow:0 5px 0 var(--ink)">${r.why ? esc(r.why) : r.tie ? "It's a tie. Nobody scores!" : `+${r.pts} each`}</div>`; say(r.why ? `It's ${c.opts[r.ans].toLowerCase()}. ${r.why}` : pick(r.tie ? Q.tie : Q.win)); });
   },
+  own() { stage.dataset.tone = "file"; scene.innerHTML = `<div class="big d pop" style="top:170px;font-size:104px">Did you do it?</div><div class="big up" style="top:330px;left:310px;width:1300px;font-weight:700;font-size:44px;line-height:1.3;text-shadow:none">If your mission was something you do out loud, your phone is asking you now. I can't hear you, so you have to tell me.</div>`; row(all(), 930, .8, ""); A.sfx("ding"); say("Out-loud missions: did you do it? Answer on your phone."); },
   claims() { stage.dataset.tone = "file"; const l = V.cur.claims, two = l.length > 3, w = two ? 800 : 1200; scene.innerHTML = `<div class="big d pop" style="top:80px;font-size:92px">Did it really happen?</div><div class="big" style="top:196px;font-weight:700;font-size:36px;text-shadow:none">They say they did their mission out loud. Vote on your phones.</div>` + l.map((k, i) => `<div class="claim pop" style="left:${two ? 130 + (i % 2) * 850 : 360}px;top:${280 + Math.floor(i / (two ? 2 : 1)) * (l.length > 6 ? 105 : 150)}px;width:${w}px;animation-delay:${i * .12}s"><b>${esc(nameOf(k.pid))}</b><p>${esc(k.text)}</p></div>`).join(""); row(all(), 930, .62, ""); A.sfx("ding"); say("Witnesses, did that really happen? Vote now."); },
   expose() {
     stage.dataset.tone = "file"; A.play("sneak"); const c = V.cur, t = c.twist; let lead = 2500;
@@ -193,12 +194,12 @@ function onState(v) {
     if (v.phase === "gut") { try { const s = JSON.parse(localStorage.sh_seen || "[]"); s.push(v.cur.qid); localStorage.sh_seen = JSON.stringify(s.slice(-300)); } catch (e) {} } }
   if (!v.paused) update();
 }
-const STEP = { gut: 0, deal: 1, argue: 2, bust: 2, reveal: 3, claims: 3, expose: 3, scores: 3 };
+const STEP = { gut: 0, deal: 1, argue: 2, bust: 2, reveal: 3, own: 3, claims: 3, expose: 3, scores: 3 };
 function strip(v) { const e = $("#strip"), i = STEP[v.phase], on = i !== undefined && v.phase !== "bust" && !(v.cur && v.cur.dark); e.className = on ? "on" : ""; if (on && e.dataset.i !== String(i)) { e.dataset.i = i; e.innerHTML = ["Pick an answer", "Read your mission", "Argue out loud", "Results"].map((t, n) => `<span class="${n === i ? "now" : n < i ? "was" : ""}">${n + 1}. ${t}</span>`).join(""); } }
 const corner = (h) => ($("#corner").innerHTML = h);
 let lastTick = 99;
 setInterval(() => { // The big clock.
-  const c = $("#clock"), show = V && ["gut", "deal", "argue", "claims", "finAsk"].includes(V.phase) && !V.paused; c.className = show ? "on" : ""; if (!show) return;
+  const c = $("#clock"), show = V && ["gut", "deal", "argue", "own", "claims", "finAsk"].includes(V.phase) && !V.paused; c.className = show ? "on" : ""; if (!show) return;
   const left = Math.max(0, V.left - (performance.now() - got)), s = Math.ceil(left / 1000); c.querySelector("b").textContent = s; c.querySelector(".t1").style.strokeDashoffset = 100 - (100 * left) / V.total;
   if (s <= 8 && V.phase === "argue") c.className = "on hot"; if (s !== lastTick && s <= 5 && s > 0) A.sfx("tick"); lastTick = s;
 }, 100);

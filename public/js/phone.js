@@ -64,9 +64,9 @@ const seg = (k, l) => `<div class="seg">${l.map(([v, t]) => `<button class="${V.
 const sw = (k, t, s) => `<button class="sw ${V.cfg[k] ? "on" : ""}" role="switch" aria-checked="${!!V.cfg[k]}" data-a="sw" data-k="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
 const rank = () => V.players.filter((p) => p.score > V.me.score).length + 1, ord = (n) => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
 
-const STEP = { gut: 0, deal: 1, argue: 2, reveal: 3, claims: 3, expose: 3, scores: 3 };
+const STEP = { gut: 0, deal: 1, argue: 2, reveal: 3, own: 3, claims: 3, expose: 3, scores: 3 };
 const steps = () => { const i = STEP[V.phase]; return i === undefined || (V.cur && V.cur.dark) ? "" : `<div class="steps">${["Pick", "Mission", "Argue", "Results"].map((t, n) => `<span class="${n === i ? "now2" : n < i ? "was" : ""}">${t}</span>`).join("")}</div>`; };
-const RULES = `<h1>How to play</h1><div class="how3"><p><b>1. Pick</b> an answer to the silly question on the TV.</p><p><b>2. Read</b> your secret mission. Hold the red note.</p><p><b>3. Argue</b> out loud. Get your mission done while you do it. You can switch answers any time.</p><p><b>4. Accuse</b> anyone acting odd. Hit BUSTED and guess their mission: +300 if you're right, −150 if you're wrong.</p><p><b>5. Lights out</b> for the last 8 seconds. Nobody can see who switches.</p><p>Missions are worth the most. Most points wins.</p></div>`;
+const RULES = `<h1>How to play</h1><div class="how3"><p><b>1. Pick</b> an answer to the silly question on the TV.</p><p><b>2. Read</b> your secret mission. Hold the red note.</p><p><b>3. Argue</b> out loud. Get your mission done while you do it. You can switch answers any time.</p><p><b>4. Accuse</b> anyone acting odd. Hit BUSTED and guess their mission: +300 if you're right, −150 if you're wrong.</p><p><b>5. Lights out</b> for the last 8 seconds. Nobody can see who switches.</p><p><b>The game can't hear you.</b> If your mission is something you say or do, tap “I did it” afterwards.</p><p>Missions are worth the most. Most points wins.</p></div>`;
 const SC = {
   lobby() {
     const n = V.players.length, short = V.min - n;
@@ -86,7 +86,7 @@ const SC = {
   argue() {
     const c = V.cur, m = V.me, n = m.note;
     if (c.dark) return `<div class="dk">LIGHTS OUT</div><p class="c">Last 8 seconds. Switch now if you want. Nobody can see.</p>` + optsEl() + noteEl();
-    return `<p class="c now">Argue out loud, and get your mission done!</p>` + noteEl() + (n && n.spoken && !n.busted ? `<button class="btn sm ${n.claimed ? "g" : ""}" data-a="claim">${n.claimed ? "Marked as done. The room will vote" : "I did it!"}</button>` : "") + `<p class="c lab">Your answer. Tap to switch.</p>` + optsEl(true) +
+    return `<p class="c now">Argue out loud, and get your mission done!</p>` + noteEl() + (n && n.spoken && !n.busted ? `<button class="btn sm ${n.claimed ? "g" : ""}" data-a="claim">${n.claimed ? "Marked as done. The room will vote" : "I did it!"}</button><p class="c lab">${n.claimed ? "Tapped by mistake? Tap it again." : "The game can't hear you. Tap this once you've done it."}</p>` : n && n.now !== null && !n.busted ? `<div class="trk ${n.now ? "yes" : ""}"><b>${n.now ? (n.keep ? "So far, so good" : "Done, if it stays like this") : n.keep ? "Broken" : "Not done yet"}</b><span>The game tracks this one for you</span></div>` : "") + `<p class="c lab">Your answer. Tap to switch.</p>` + optsEl(true) +
       (c.noBust ? `<button class="busted" disabled>Out of order</button>` : `<button class="busted" data-a="bust" ${m.bustUsed ? "disabled" : ""}>${m.bustUsed ? "Accusation used" : "BUSTED!"}</button><p class="c lab">${m.bustUsed ? "You get one a turn." : "Someone acting odd? Guess their secret mission."}</p>`) +
       (n && n.mate && !n.busted ? `<div class="card"><h2 class="c">Who has the same mission as you? +200</h2><div class="chips">${c.act.filter((i) => i !== m.id).map((i) => `<button class="chip ${m.guess === i ? "on" : ""}" data-a="mate" data-p="${i}">${esc(P(i).name)}</button>`).join("")}</div></div>` : "") + conEl();
   },
@@ -96,6 +96,7 @@ const SC = {
     const good = b.of === me_ ? !b.ok : b.by === me_ ? b.ok : null; return `<div class="look">${avatar(P(b.of).av)}<h1 style="font-size:40px;color:${good === null ? "var(--cream)" : good ? "var(--lime)" : "var(--pink)"}">${b.by === me_ ? (b.ok ? "You were right! +300" : "Wrong. −150") : b.of === me_ ? (b.ok ? "You got caught. −200" : "They were wrong! +150") : b.ok ? `${of} was caught` : `${by} got it wrong`}</h1></div>`;
   },
   reveal() { const r = V.cur.res, w = r.win.includes(V.me.pick); return lookUp(w ? "+" + r.pts : r.tie ? "It's a tie" : "Nothing", w ? "You picked the most popular answer." : "But did your secret mission work?"); },
+  own: () => V.me.note && V.me.note.ask ? `<h1>Did you do it?</h1><div class="note"><p>${esc(V.me.note.text)}</p></div><button class="btn g" data-a="own" data-y="1">Yes, I did it</button><button class="btn p" data-a="own" data-y="0">No, I didn't</button><p class="c mut">The room votes next, so be honest. Or convincing.</p>` : lookUp("One moment", "Checking on the out-loud missions."),
   claims() { const l = V.cur.claims.filter((k) => k.pid !== V.me.id); return l.length ? `<h1>Did it happen?</h1>` + l.map((k) => { const v = V.me.votes[k.pid]; return `<div class="card"><p><b>${esc(P(k.pid).name)}:</b> ${esc(k.text)}</p><div class="two" style="margin-top:12px"><button class="btn sm ${v === true ? "g" : "p"}" data-a="vote" data-p="${k.pid}" data-y="1">Yes, it did</button><button class="btn sm ${v === false ? "r" : "p"}" data-a="vote" data-p="${k.pid}" data-y="0">Nope</button></div></div>`; }).join("") : lookUp("You're on trial", "The others are voting on whether you really did it."); },
   expose: () => lookUp("Mission results", "Look at the TV"),
   scores() { const g = V.me.gain || 0; return `<div class="look"><p>This turn</p><div class="big">${g ? "+" + g : "0"}</div><h1 class="l">You're ${ord(rank())} with ${V.me.score}</h1></div>` + (V.newCon ? `<p class="c now">New! A bonus mission that lasts the whole game:</p>` : "") + conEl(); },
@@ -130,7 +131,7 @@ function show(fresh) {
   app.innerHTML = `<div class="top">${avatar(p.av)}<span>${esc(p.name)}</span><span class="sc">${V.phase === "lobby" ? V.code : V.phase === "bust" && !ui.late ? "" : V.me.score}</span><button class="mn" data-a="menu" aria-label="Menu">≡</button></div>` + steps() + (V.paused ? lookUp("Paused", V.me.vip ? "Everyone's waiting on you." : "Snack break.") + (V.me.vip ? `<button class="btn g" data-a="send" data-t="pause">Carry on</button>` : "") : waiting ? lookUp("Sit tight", "You'll be dealt in on the next turn.") : SC[V.phase]());
   app.classList.toggle("in", fresh); if (fresh) scrollTo(0, 0); else scrollTo(0, y);
 }
-setInterval(() => { const b = $("#bar"), on = V && V.total && !V.paused && ["gut", "deal", "argue", "claims", "finAsk"].includes(V.phase), l = on ? Math.max(0, V.left - (performance.now() - got)) : 0; b.firstChild.style.transform = `scaleX(${on ? l / V.total : 0})`; b.className = l < 8000 ? "hot" : ""; }, 100);
+setInterval(() => { const b = $("#bar"), on = V && V.total && !V.paused && ["gut", "deal", "argue", "own", "claims", "finAsk"].includes(V.phase), l = on ? Math.max(0, V.left - (performance.now() - got)) : 0; b.firstChild.style.transform = `scaleX(${on ? l / V.total : 0})`; b.className = l < 8000 ? "hot" : ""; }, 100);
 
 function bustSheet() {
   const b = ui.bust, l = V.me.sus || [], t = l.find((s) => s.id === b.of); const live = l.filter((s) => !s.busted); if (!live.length) { closeSheet(); return toast("Everyone's been busted already."); }
@@ -154,6 +155,7 @@ async function scan() {
 
 // ---------- taps ----------
 const ACT = {
+  own: (d) => send({ t: "claim", on: d.y === "1" }),
   learn: (d) => { buzz(20); send({ t: "learn", v: +d.v }); }, lb: () => { ui.lb = true; show(true); }, rules: () => openSheet(RULES + `<button class="btn" data-a="close">Got it</button>`),
   home: () => { if (V) return; code = null; history.replaceState(null, "", "/play"); goTo("home"); look(); }, who: () => goTo("who"),
   part: (d) => { const i = +d.i, n = PARTS[i]; me.av = me.av.slice(); me.av[i] = (me.av[i] + +d.d + n) % n; $(".me").innerHTML = avatar(me.av); }, rand: () => { me.av = randomAv(); $(".me").innerHTML = avatar(me.av); },

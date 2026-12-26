@@ -9,7 +9,7 @@
     "party": "node scripts/party.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node test/sim.mjs"
+    "test": "node test/track.mjs && node test/sim.mjs"
   },
   "keywords": [],
   "author": "",

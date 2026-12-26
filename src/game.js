@@ -4,7 +4,7 @@ import { KINDS, CONS, EASY, TIP, SPOKEN_TIP, WHY, makeAuto, makeSpoken } from ".
 
 export const MAX_PLAYERS = 10, MIN_PLAYERS = 3;
 const BLACKOUT = 8000;
-const TIME = { round: 11000, gut: 20000, deal: 16000, bust: 11500, reveal: 7500, claims: 16000, scores: 7500, finIntro: 9000, finAsk: 24000, finReveal: 8500 };
+const TIME = { round: 11000, gut: 20000, deal: 16000, bust: 11500, reveal: 7500, own: 14000, claims: 16000, scores: 7500, finIntro: 9000, finAsk: 24000, finReveal: 8500 };
 const PLANS = { quick: [1, 1, 2, 2, 3], standard: [1, 1, 1, 2, 2, 2, 3, 3], epic: [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3] };
 // The practice round: everyone does each step, so nobody has to remember a wall of rules.
 export const LESSON = { steps: ["goal", "pick", "note", "switch", "bust", "score"], ms: [40000, 30000, 35000, 45000, 50000, 40000], q: "Is cereal soup?", opts: ["Yes, obviously", "No. Get out."], note: "Get someone to change their answer.", guess: ["Make the vote end in a tie", "Get someone to say “gravy”", "Get someone to stand up"], right: 1 };
@@ -105,7 +105,7 @@ export class Game {
     const show = pick(left.length ? left : shows);
     S.lastShows = [show, ...S.lastShows].slice(0, 4);
     const [qid, e] = this.draw(show);
-    const c = S.cur = { round, twist: round === 3 ? S.twists.shift() || "paranoia" : null, show, qid, title: null, opts: [], ans: null, why: null, act, first: {}, pick: {}, hist: [], h: {}, busts: [], bust: null, votes: {}, guess: {}, gains: {}, res: null, sealed: null, start: {}, expose: null, seen: {} };
+    const c = S.cur = { round, twist: round === 3 ? S.twists.shift() || "paranoia" : null, show, qid, title: null, opts: [], ans: null, why: null, act, first: {}, pick: {}, hist: [], h: {}, busts: [], bust: null, votes: {}, guess: {}, gains: {}, res: null, sealed: null, start: {}, expose: null, seen: {}, own: {} };
     if (show === "who") { c.q = e; c.opts = shuffle(act).slice(0, 6).map((id) => this.name(id)); }
     else if (show === "tot") { c.q = e[0]; c.opts = [e[1], e[2]]; }
     else if (show === "verdict") { c.title = e[0]; c.q = e[1]; c.opts = ["Totally fine", "They're in the wrong", "Wrong, but I'd do it too"]; }
@@ -186,6 +186,8 @@ export class Game {
   }
   gain(id, n) { const g = this.S.cur.gains; g[id] = (g[id] || 0) + n; }
 
+  // People with an out-loud mission who haven't said whether they did it.
+  unsure() { const c = this.S.cur; return this.act_().filter((id) => { const h = c.h[id], p = this.by(id); return h && h.spoken && !h.claimed && !h.busted && p.conn && !p.bot && c.own[id] === undefined; }); }
   claimants() { const c = this.S.cur; return this.act_().filter((id) => c.h[id] && c.h[id].spoken && c.h[id].claimed && !c.h[id].busted); }
 
   exposeAll() {
@@ -215,7 +217,7 @@ export class Game {
     for (const id of act) {
       const h = c.h[id], st = this.by(id).st; if (!h) continue;
       const x = this.x(id), cast = Object.entries(c.votes).filter(([who, m]) => who !== id && m[id] !== undefined).map(([, m]) => m[id]);
-      const why = h.busted ? `${this.name(c.busts.find((b) => b.of === id && b.ok).by)} caught them.` : c.twist || c.sealed === id ? null : h.spoken ? (h.claimed ? (cast.length ? `The room voted ${cast.filter((v) => v).length} yes, ${cast.filter((v) => !v).length} no.` : "Nobody objected.") : "They never tapped “I did it”.") : WHY[h.k](h.a, x, h.ok);
+      const why = h.busted ? `${this.name(c.busts.find((b) => b.of === id && b.ok).by)} caught them.` : c.twist || c.sealed === id ? null : h.spoken ? (h.claimed ? (cast.length ? `The room voted ${cast.filter((v) => v).length} yes, ${cast.filter((v) => !v).length} no.` : "Nobody objected.") : c.own[id] ? "They admitted they didn't do it." : "They never said they did it.") : WHY[h.k](h.a, x, h.ok);
       const row = { pid: id, why, text: h.text, state: h.busted ? "busted" : h.ok ? "done" : "fail", pts: 0 };
       if (h.ok) st.pulled++; else st.failed++;
       if (c.sealed === id) { row.state = "sealed"; row.text = null; }
@@ -267,7 +269,9 @@ export class Game {
       case "deal": return this.go("argue", (S.cfg.argue + (S.turn === 0 ? 20 : 0)) * 1000);
       case "argue": return this.lockIn();
       case "bust": { c.bust = null; const l = Math.max(c.saved, BLACKOUT + 5000); this.go("argue", l); S.total = Math.max(S.cfg.argue * 1000, l); return; }
-      case "reveal": return this.claimants().length ? this.go("claims") : this.exposeAll();
+      case "reveal": if (this.unsure().length) return this.go("own");
+      // falls through
+      case "own": return this.claimants().length ? this.go("claims") : this.exposeAll();
       case "claims": return this.exposeAll();
       case "expose": return this.scores();
       case "scores": return this.nextTurn();
@@ -294,6 +298,7 @@ export class Game {
     if (S.phase === "learn") { const h = S.players.filter((p) => p.conn && !p.bot); return S.total - S.left > 4000 && h.every((p) => S.learn.done[p.id] !== undefined); }
     if (S.phase === "deal") return S.total - S.left > 5000 && live.filter((id) => !this.by(id).bot).every((id) => c.seen[id]);
     if (S.phase === "gut") return S.total - S.left > 4500 && live.every((id) => c.pick[id] !== undefined);
+    if (S.phase === "own") return S.total - S.left > 1500 && !this.unsure().length;
     if (S.phase === "claims") { const cl = this.claimants(); return S.total - S.left > 4000 && live.filter((id) => !this.by(id).bot).every((id) => { const need = cl.filter((k) => k !== id); return need.every((k) => c.votes[id] && c.votes[id][k] !== undefined); }); }
     if (S.phase === "finAsk") { const s = S.sealed[S.fin.i]; return S.total - S.left > 6000 && this.here().filter((p) => p.id !== s.pid).every((p) => S.fin.bets[p.id]); }
     return false;
@@ -330,7 +335,7 @@ export class Game {
         if (L.done[id] !== undefined) return false; L.done[id] = k === "bust" ? Math.max(0, Math.min(2, o)) : 1; return true;
       }
       case "seen": if (S.phase !== "deal" || !inTurn || c.seen[id]) return false; c.seen[id] = 1; return true;
-      case "claim": if (S.phase !== "argue" || !inTurn || !c.h[id].spoken || c.h[id].busted) return false; c.h[id].claimed = !!m.on; return true;
+      case "claim": if (!["argue", "own"].includes(S.phase) || !inTurn || !c.h[id].spoken || c.h[id].busted) return false; if (S.phase === "own") c.own[id] = 1; c.h[id].claimed = !!m.on; return true;
       case "mate": if (!["argue", "deal"].includes(S.phase) || !inTurn || !c.h[id].mate || !c.act.includes(m.of) || m.of === id) return false; c.guess[id] = m.of; return true;
       case "bust": {
         if (S.phase !== "argue" || S.paused || S.left <= BLACKOUT || !inTurn || c.twist === "mark" || c.twist === "mole") return false;
@@ -401,7 +406,7 @@ export class Game {
       if (turnOn && me.inTurn) {
         me.pick = c.pick[id];
         const h = c.h[id];
-        if (h) { me.note = { tip: h.tip || (h.spoken ? SPOKEN_TIP : TIP[h.k]), seen: !!c.seen[id], text: h.text, pts: h.pts, spoken: !!h.spoken, claimed: !!h.claimed, busted: !!h.busted, mate: !!h.mate }; me.guess = c.guess[id] || null; }
+        if (h) { me.note = { ask: ph === "own" && this.unsure().includes(id), now: ph === "argue" && !v.cur.dark && KINDS[h.k] ? !!KINDS[h.k].ok(h.a, this.x(id)) : null, keep: !!(KINDS[h.k] && KINDS[h.k].keep), tip: h.tip || (h.spoken ? SPOKEN_TIP : TIP[h.k]), seen: !!c.seen[id], text: h.text, pts: h.pts, spoken: !!h.spoken, claimed: !!h.claimed, busted: !!h.busted, mate: !!h.mate }; me.guess = c.guess[id] || null; }
         if (ph === "argue") { me.bustUsed = c.busts.some((b) => b.by === id); if (!v.cur.noBust) me.sus = c.act.filter((o) => o !== id && this.by(o) && c.h[o]).map((o) => ({ id: o, opts: c.h[o].opts, busted: !!c.h[o].busted })); }
         if (ph === "claims") me.votes = c.votes[id] || {};
         if (ph === "scores") me.gain = p.score - (c.start[id] || 0);
