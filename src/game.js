@@ -1,13 +1,15 @@
 // Pure game rules. No networking in here: the server calls join/act/tick and sends out view().
 import * as C from "./content.js";
-import { KINDS, CONS, makeAuto, makeSpoken } from "./hustles.js";
+import { KINDS, CONS, EASY, TIP, SPOKEN_TIP, WHY, makeAuto, makeSpoken } from "./hustles.js";
 
 export const MAX_PLAYERS = 10, MIN_PLAYERS = 3;
 const BLACKOUT = 8000;
-const TIME = { intro: 33000, round: 11000, gut: 20000, deal: 8000, bust: 7000, reveal: 7500, claims: 16000, scores: 7500, finIntro: 9000, finAsk: 24000, finReveal: 8500 };
+const TIME = { round: 11000, gut: 20000, deal: 16000, bust: 11500, reveal: 7500, claims: 16000, scores: 7500, finIntro: 9000, finAsk: 24000, finReveal: 8500 };
 const PLANS = { quick: [1, 1, 2, 2, 3], standard: [1, 1, 1, 2, 2, 2, 3, 3], epic: [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3] };
+// The practice round: everyone does each step, so nobody has to remember a wall of rules.
+export const LESSON = { steps: ["goal", "pick", "note", "switch", "bust", "score"], ms: [40000, 30000, 35000, 45000, 50000, 40000], q: "Is cereal soup?", opts: ["Yes, obviously", "No. Get out."], note: "Get someone to change their answer.", guess: ["Make the vote end in a tie", "Get someone to say “gravy”", "Get someone to stand up"], right: 1 };
 const POPULAR = ["who", "tot", "verdict", "draft", "price"];
-const BANK = { who: C.WHO, tot: C.TOT, verdict: C.VERDICT, draft: C.DRAFT, price: C.PRICE, fact: C.FACT, lone: C.LONE };
+const BANK = { who: C.WHO, tot: C.TOT, verdict: C.VERDICT, draft: C.DRAFT, price: C.PRICE, fact: C.FACT };
 
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const shuffle = (l) => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -17,8 +19,8 @@ const BOTS = ["Beep", "Toastbot", "Clank", "Gizmo", "Sir Wattson", "Bolt", "Dial
 export class Game {
   constructor(code, saved) {
     this.S = saved || {
-      code, phase: "lobby", left: 0, total: 0, paused: false, players: [], turn: -1, plan: [], cur: null, used: [], sealed: [], fin: null, n: 0, lastShows: [], twists: [], ending: null,
-      cfg: { len: "standard", holiday: false, spoken: true, argue: 60 },
+      code, phase: "lobby", left: 0, total: 0, paused: false, players: [], turn: -1, plan: [], cur: null, used: [], sealed: [], fin: null, learn: null, n: 0, lastShows: [], twists: [], ending: null,
+      cfg: { teach: true, len: "standard", holiday: false, spoken: true, argue: 60 },
     };
   }
 
@@ -38,7 +40,7 @@ export class Game {
     if (!id || this.by(id)) id = "p" + Math.random().toString(36).slice(2, 10);
     p = { id, token, name: this.unique(name), av, score: 0, conn: true, bot: false, st: freshStats(), con: null };
     S.players.push(p);
-    if (S.phase !== "lobby" && S.phase !== "final") this.giveCon(p);
+    if (S.turn > 0 && S.phase !== "lobby" && S.phase !== "final") this.giveCon(p);
     return p;
   }
   unique(name, self) { let n = name, i = 2; while (this.S.players.some((p) => p !== self && p.name.toLowerCase() === n.toLowerCase())) n = name.slice(0, 10) + " " + i++; return n; }
@@ -53,17 +55,25 @@ export class Game {
     S.plan = PLANS[S.cfg.len]; S.turn = -1; S.sealed = []; S.fin = null; S.cur = null; S.ending = null; S.twists = shuffle(["mole", "paranoia"]); S.twists.unshift("mark");
     S.players = S.players.filter((p) => p.conn || p.bot);
     for (const p of S.players) { p.score = 0; p.st = freshStats(); p.con = null; }
-    for (const p of S.players) this.giveCon(p);
-    this.go("intro");
+    if (S.cfg.teach) this.lesson(0); else this.nextTurn();
+  }
+  lesson(i) {
+    const S = this.S;
+    if (i >= LESSON.steps.length) { S.learn = null; S.cfg.teach = false; return this.nextTurn(); }
+    S.learn = { i, done: {}, pick: i ? S.learn.pick : {} };
+    this.go("learn", LESSON.ms[i]);
   }
   giveCon(p) {
     const others = this.here().filter((o) => o !== p).map((o) => o.id);
     const taken = this.S.players.map((o) => o.con && o.con.i);
     const free = CONS.map((_, i) => i).filter((i) => !taken.includes(i));
-    const i = pick(free.length ? free : CONS.map((_, i) => i));
+    for (let n = 0; n < 60; n++) {
+    const i = pick(free.length && n < 40 ? free : CONS.map((_, i) => i));
     const x = { turns: this.S.plan.length, others, pick, name: (id) => this.name(id) };
     const a = CONS[i].make(x);
-    p.con = { i, a, text: CONS[i].t(a, x), pts: CONS[i].pts };
+    if (CONS[i].now && !CONS[i].ok(p, a)) continue; // Already impossible.
+    p.con = { i, a, text: CONS[i].t(a, x), pts: CONS[i].pts }; return;
+    }
   }
 
   nextTurn() {
@@ -90,18 +100,18 @@ export class Game {
 
   ask() {
     const S = this.S, round = S.plan[S.turn], act = this.here().map((p) => p.id);
-    let shows = round === 3 ? POPULAR : Object.keys(BANK);
+    let shows = S.turn === 0 ? ["who", "tot", "verdict"] : round === 3 ? POPULAR : Object.keys(BANK);
     const left = shows.filter((s) => !S.lastShows.includes(s));
     const show = pick(left.length ? left : shows);
     S.lastShows = [show, ...S.lastShows].slice(0, 4);
     const [qid, e] = this.draw(show);
-    const c = S.cur = { round, twist: round === 3 ? S.twists.shift() || "paranoia" : null, show, qid, title: null, opts: [], ans: null, why: null, act, first: {}, pick: {}, hist: [], h: {}, busts: [], bust: null, votes: {}, guess: {}, gains: {}, res: null, sealed: null, start: {}, expose: null };
+    const c = S.cur = { round, twist: round === 3 ? S.twists.shift() || "paranoia" : null, show, qid, title: null, opts: [], ans: null, why: null, act, first: {}, pick: {}, hist: [], h: {}, busts: [], bust: null, votes: {}, guess: {}, gains: {}, res: null, sealed: null, start: {}, expose: null, seen: {} };
     if (show === "who") { c.q = e; c.opts = shuffle(act).slice(0, 6).map((id) => this.name(id)); }
     else if (show === "tot") { c.q = e[0]; c.opts = [e[1], e[2]]; }
-    else if (show === "verdict") { c.title = e[0]; c.q = e[1]; c.opts = ["Guilty", "Not guilty", "Guilty, but respect"]; }
-    else if (show === "draft" || show === "lone") { c.q = e[0]; c.opts = e.slice(1); }
-    else if (show === "price") { c.q = e; c.opts = C.PRICE_OPTS; }
-    else { c.q = e[0]; c.opts = ["Real", "Rubbish"]; c.ans = e[1] ? 0 : 1; c.why = e[2]; }
+    else if (show === "verdict") { c.title = e[0]; c.q = e[1]; c.opts = ["Totally fine", "They're in the wrong", "Wrong, but I'd do it too"]; }
+    else if (show === "draft") { c.q = e[0]; c.opts = e.slice(1); }
+    else if (show === "price") { c.q = "How much would we have to pay you to " + e[0].toLowerCase() + e.slice(1).replace(/\.$/, "") + "?"; c.opts = C.PRICE_OPTS; }
+    else { c.q = e[0]; c.opts = ["True", "False"]; c.ans = e[1] ? 0 : 1; c.why = e[2]; }
     for (const p of S.players) c.start[p.id] = p.score;
     this.go("gut");
   }
@@ -121,16 +131,16 @@ export class Game {
     const S = this.S, c = S.cur, act = this.act_();
     for (const id of act) if (c.pick[id] === undefined) c.pick[id] = c.first[id] = Math.floor(Math.random() * c.opts.length);
     const humans = (me) => act.filter((id) => id !== me && !this.by(id).bot && this.by(id).conn);
-    const make = (id, forceAuto) => { const x = this.x(id); return !forceAuto && S.cfg.spoken && !this.by(id).bot && Math.random() < 0.42 ? makeSpoken(x, humans(id)) : makeAuto(x); };
+    const make = (id, forceAuto) => { const x = this.x(id); return !forceAuto && S.cfg.spoken && !this.by(id).bot && Math.random() < 0.42 ? makeSpoken(x, humans(id)) : makeAuto(x, false, S.turn === 0 ? EASY : null); };
 
     if (c.twist === "mark") {
       const m = pick(act.filter((id) => !this.by(id).bot).length ? act.filter((id) => !this.by(id).bot) : act); c.who = m;
-      for (const id of act) c.h[id] = id === m ? { k: "mark", pts: 700, text: "Someone's after you. Finish on the most popular answer to survive." } : { k: "hunt", pts: 250, text: `Make sure ${this.name(m)} does NOT finish on the most popular answer. Don't let them notice.` };
+      for (const id of act) c.h[id] = id === m ? { k: "mark", pts: 700, tip: "Go where the crowd is. Watch the last 8 seconds.", text: "Someone's after you. Finish on the most popular answer to survive." } : { k: "hunt", pts: 250, tip: "Get the crowd to go somewhere they aren't.", text: `Make sure ${this.name(m)} does NOT finish on the most popular answer. Don't let them notice.` };
     } else if (c.twist === "mole") {
       const m = pick(act), O = pick(c.opts.map((_, i) => i)); c.who = m; c.O = O;
-      for (const id of act) c.h[id] = id === m ? { k: "mole", pts: 700, text: `You're the double agent. Everyone else wants “${c.opts[O]}” to be the most popular answer. Quietly stop it.` } : { k: "crew", pts: 250, text: `Make “${c.opts[O]}” the most popular answer. Careful: one person is working against you.` };
+      for (const id of act) c.h[id] = id === m ? { k: "mole", pts: 700, tip: "A tie counts as stopping it.", text: `You're the double agent. Everyone else wants “${c.opts[O]}” to be the most popular answer. Quietly stop it.` } : { k: "crew", pts: 250, tip: "Pick it, and talk others into it.", text: `Make “${c.opts[O]}” the most popular answer. Careful: one person is working against you.` };
     } else if (c.twist === "paranoia") {
-      for (const id of act) c.h[id] = { k: "para", pts: 300, text: "You're the ONLY one without a hustle. Everyone else's is about you. Do not change your answer, whatever they say." };
+      for (const id of act) c.h[id] = { k: "para", pts: 300, tip: "Stay on your answer until time runs out.", text: "You're the ONLY one without a normal mission. Everyone else's is about you. Do not change your answer, whatever they say." };
     } else {
       if (c.round === 2) {
         const order = shuffle(act), pairs = act.length >= 6 ? 2 : 1;
@@ -204,7 +214,9 @@ export class Game {
     }
     for (const id of act) {
       const h = c.h[id], st = this.by(id).st; if (!h) continue;
-      const row = { pid: id, text: h.text, state: h.busted ? "busted" : h.ok ? "done" : "fail", pts: 0 };
+      const x = this.x(id), cast = Object.entries(c.votes).filter(([who, m]) => who !== id && m[id] !== undefined).map(([, m]) => m[id]);
+      const why = h.busted ? `${this.name(c.busts.find((b) => b.of === id && b.ok).by)} caught them.` : c.twist || c.sealed === id ? null : h.spoken ? (h.claimed ? (cast.length ? `The room voted ${cast.filter((v) => v).length} yes, ${cast.filter((v) => !v).length} no.` : "Nobody objected.") : "They never tapped “I did it”.") : WHY[h.k](h.a, x, h.ok);
+      const row = { pid: id, why, text: h.text, state: h.busted ? "busted" : h.ok ? "done" : "fail", pts: 0 };
       if (h.ok) st.pulled++; else st.failed++;
       if (c.sealed === id) { row.state = "sealed"; row.text = null; }
       else if (h.ok) { row.pts = h.pts; this.gain(id, h.pts); }
@@ -215,7 +227,9 @@ export class Game {
     this.go("expose", 2500 + list.length * (list.length > 6 ? 2300 : 3000) + (c.twist ? 3000 : 1000));
   }
 
-  scores() { const c = this.S.cur; for (const id in c.gains) { const p = this.by(id); if (p) p.score += c.gains[id]; } this.go("scores"); }
+  scores() { const c = this.S.cur; for (const id in c.gains) { const p = this.by(id); if (p) p.score += c.gains[id]; }
+    if (this.S.turn === 0) for (const p of this.S.players) if (!p.con) this.giveCon(p);
+    this.go("scores", this.S.turn === 0 ? 14000 : TIME.scores); }
 
   askSeal(i) {
     const S = this.S, s = S.sealed[i];
@@ -239,7 +253,7 @@ export class Game {
   }
   final() {
     const S = this.S, top = (f) => { const l = S.players.slice().sort((a, b) => f(b) - f(a)); return l[0] && f(l[0]) > 0 ? [l[0].id, f(l[0])] : null; };
-    S.ending.awards = [["Smoothest Operator", ["hustle pulled off", "hustles pulled off"], (p) => p.st.pulled], ["Easiest to Push Around", ["changed answer", "changed answers"], (p) => p.st.swaps], ["Trigger Happy", ["wrong bust", "wrong busts"], (p) => p.st.bad], ["Human Lie Detector", ["correct bust", "correct busts"], (p) => p.st.good], ["Lone Wolf", ["time alone", "times alone"], (p) => p.st.alone], ["Most Suspicious Face", ["time accused", "times accused"], (p) => p.st.accused]]
+    S.ending.awards = [["Smoothest Operator", ["mission done", "missions done"], (p) => p.st.pulled], ["Easiest to Push Around", ["changed answer", "changed answers"], (p) => p.st.swaps], ["Trigger Happy", ["wrong bust", "wrong busts"], (p) => p.st.bad], ["Human Lie Detector", ["correct bust", "correct busts"], (p) => p.st.good], ["Lone Wolf", ["time alone", "times alone"], (p) => p.st.alone], ["Most Suspicious Face", ["time accused", "times accused"], (p) => p.st.accused]]
       .map(([t, u, f]) => { const w = top(f); return w && { t, u: u[w[1] === 1 ? 0 : 1], pid: w[0], n: w[1] }; }).filter(Boolean);
     this.go("final", 0);
   }
@@ -247,10 +261,10 @@ export class Game {
   timeout() {
     const S = this.S, c = S.cur;
     switch (S.phase) {
-      case "intro": return this.nextTurn();
+      case "learn": return this.lesson(S.learn.i + 1);
       case "round": return this.ask();
       case "gut": return this.deal();
-      case "deal": return this.go("argue", S.cfg.argue * 1000);
+      case "deal": return this.go("argue", (S.cfg.argue + (S.turn === 0 ? 20 : 0)) * 1000);
       case "argue": return this.lockIn();
       case "bust": { c.bust = null; const l = Math.max(c.saved, BLACKOUT + 5000); this.go("argue", l); S.total = Math.max(S.cfg.argue * 1000, l); return; }
       case "reveal": return this.claimants().length ? this.go("claims") : this.exposeAll();
@@ -270,13 +284,15 @@ export class Game {
     if (S.paused || S.phase === "lobby" || S.phase === "final") return false;
     const was = S.left; S.left -= dt;
     let changed = this.bots(dt);
-    if (!S.early && this.everyoneDone()) { S.early = true; S.left = Math.min(S.left, 1200); changed = true; }
+    if (!S.early && this.everyoneDone()) { S.early = true; S.left = Math.min(S.left, S.phase === "learn" ? (S.learn.i === 4 ? 6500 : S.learn.i === 3 ? 4500 : 2200) : S.phase === "deal" ? 3500 : 1200); changed = true; }
     if (S.phase === "argue" && was > BLACKOUT && S.left <= BLACKOUT) changed = true;
     if (S.left <= 0) { this.timeout(); return true; }
     return changed;
   }
   everyoneDone() {
     const S = this.S, c = S.cur, live = this.act_().filter((id) => { const p = this.by(id); return p.conn || p.bot; });
+    if (S.phase === "learn") { const h = S.players.filter((p) => p.conn && !p.bot); return S.total - S.left > 4000 && h.every((p) => S.learn.done[p.id] !== undefined); }
+    if (S.phase === "deal") return S.total - S.left > 5000 && live.filter((id) => !this.by(id).bot).every((id) => c.seen[id]);
     if (S.phase === "gut") return S.total - S.left > 4500 && live.every((id) => c.pick[id] !== undefined);
     if (S.phase === "claims") { const cl = this.claimants(); return S.total - S.left > 4000 && live.filter((id) => !this.by(id).bot).every((id) => { const need = cl.filter((k) => k !== id); return need.every((k) => c.votes[id] && c.votes[id][k] !== undefined); }); }
     if (S.phase === "finAsk") { const s = S.sealed[S.fin.i]; return S.total - S.left > 6000 && this.here().filter((p) => p.id !== s.pid).every((p) => S.fin.bets[p.id]); }
@@ -286,6 +302,7 @@ export class Game {
     const S = this.S, c = S.cur; let ch = false; const chance = (perSec) => Math.random() < (perSec * dt) / 1000;
     for (const p of S.players) {
       if (!p.bot) continue;
+      if (S.phase === "learn" && (S.learn.i === 1 || S.learn.i === 3) && S.learn.done[p.id] === undefined && chance(0.4)) { this.act(p.id, { t: "learn", v: S.learn.i === 1 ? Math.floor(Math.random() * 2) : 1 - (S.learn.pick[p.id] || 0) }); ch = true; }
       if (S.phase === "gut" && c.act.includes(p.id) && c.pick[p.id] === undefined && chance(0.45)) { this.act(p.id, { t: "pick", o: Math.floor(Math.random() * c.opts.length) }); ch = true; }
       if (S.phase === "argue" && c.act.includes(p.id)) {
         if (c.twist !== "paranoia" && chance(0.07)) { this.act(p.id, { t: "pick", o: Math.floor(Math.random() * c.opts.length) }); ch = true; }
@@ -307,6 +324,12 @@ export class Game {
         if (S.phase !== "argue" || c.pick[id] === o || c.hist.length > 400) return false;
         c.hist.push([id, c.pick[id], o, S.left <= BLACKOUT]); c.pick[id] = o; return true;
       }
+      case "learn": {
+        if (S.phase !== "learn" || S.paused) return false; const L = S.learn, k = LESSON.steps[L.i], o = m.v | 0;
+        if (k === "pick" || k === "switch") { if (o < 0 || o > 1) return false; const was = L.pick[id]; L.pick[id] = o; if (k === "pick" || was !== o) L.done[id] = o; return true; }
+        if (L.done[id] !== undefined) return false; L.done[id] = k === "bust" ? Math.max(0, Math.min(2, o)) : 1; return true;
+      }
+      case "seen": if (S.phase !== "deal" || !inTurn || c.seen[id]) return false; c.seen[id] = 1; return true;
       case "claim": if (S.phase !== "argue" || !inTurn || !c.h[id].spoken || c.h[id].busted) return false; c.h[id].claimed = !!m.on; return true;
       case "mate": if (!["argue", "deal"].includes(S.phase) || !inTurn || !c.h[id].mate || !c.act.includes(m.of) || m.of === id) return false; c.guess[id] = m.of; return true;
       case "bust": {
@@ -333,7 +356,8 @@ export class Game {
       case "again": if (S.phase !== "final") return false; S.players = S.players.filter((x) => x.conn || x.bot); this.go("lobby", 0); S.cur = null; return true;
       case "bot": { if (S.phase !== "lobby" || S.players.length >= MAX_PLAYERS) return false; const n = BOTS.find((b) => !S.players.some((x) => x.name === b)); if (!n) return false; S.players.push({ id: "b" + Math.random().toString(36).slice(2, 9), token: null, name: n, av: Array.from({ length: 5 }, () => Math.floor(Math.random() * 60)), score: 0, conn: false, bot: true, st: freshStats(), con: null }); return true; }
       case "kick": { if (S.phase !== "lobby" || m.of === id) return false; S.players = S.players.filter((x) => x.id !== m.of); return true; }
-      case "cfg": { if (S.phase !== "lobby") return false; const g = S.cfg; if (PLANS[m.len]) g.len = m.len; if ("holiday" in m) g.holiday = !!m.holiday; if ("spoken" in m) g.spoken = !!m.spoken; if ([40, 60, 90].includes(m.argue)) g.argue = m.argue; return true; }
+      case "cfg": { if (S.phase !== "lobby") return false; const g = S.cfg; if (PLANS[m.len]) g.len = m.len; if ("teach" in m) g.teach = !!m.teach; if ("holiday" in m) g.holiday = !!m.holiday; if ("spoken" in m) g.spoken = !!m.spoken; if ([40, 60, 90].includes(m.argue)) g.argue = m.argue; return true; }
+      case "nolearn": if (S.phase !== "learn") return false; S.paused = false; this.lesson(99); return true;
       case "pause": if (S.phase === "lobby" || S.phase === "final") return false; S.paused = !S.paused; return true;
       case "skip": if (S.paused || S.phase === "lobby" || S.phase === "final") return false; if (S.phase === "argue" && S.left > BLACKOUT) S.left = BLACKOUT; else S.left = 0; return true;
       case "end": if (S.phase === "lobby") return false; S.paused = false; S.players = S.players.filter((x) => x.conn || x.bot); S.cur = null; this.go("lobby", 0); return true;
@@ -344,13 +368,19 @@ export class Game {
   // What one screen is allowed to see. Secrets never leave the server early.
   view(id) {
     const S = this.S, c = S.cur, ph = S.phase, vip = this.vip();
-    const turnOn = c && !["lobby", "intro", "round", "finIntro", "finAsk", "finReveal", "cons", "final"].includes(ph);
+    const turnOn = c && !["lobby", "learn", "round", "finIntro", "finAsk", "finReveal", "cons", "final"].includes(ph);
     const v = {
       code: S.code, phase: ph, n: S.n, left: Math.max(0, S.left), total: S.total, paused: S.paused, cfg: S.cfg, turn: S.turn + 1, turns: S.plan.length, round: S.plan[S.turn] || 0, min: MIN_PLAYERS,
       players: S.players.map((p) => ({ id: p.id, name: p.name, av: p.av, score: p.score, on: p.conn || p.bot, bot: p.bot, vip: p === vip })),
     };
+    if (ph === "learn") {
+      const L = S.learn, k = LESSON.steps[L.i];
+      v.learn = { i: L.i, of: LESSON.steps.length, k, q: LESSON.q, opts: LESSON.opts, in: Object.keys(L.done), picks: L.pick, need: S.players.filter((p) => p.conn && !p.bot).length, all: S.early, guess: LESSON.guess, right: S.early || (id && L.done[id] !== undefined) ? LESSON.right : null };
+    }
+    if (ph === "scores" && S.turn === 0) v.newCon = true;
     if (turnOn) {
       const dark = ph === "argue" && S.left <= BLACKOUT, t = v.cur = { show: c.show, name: C.SHOWS[c.show].name, how: C.SHOWS[c.show].how, qid: c.qid, title: c.title, q: c.q, opts: c.opts, act: c.act, dark, noBust: c.twist === "mark" || c.twist === "mole", swaps: dark ? null : c.hist.length };
+      if (ph === "deal") t.seen = Object.keys(c.seen);
       if (ph === "gut") t.in = Object.keys(c.pick);
       else if (!dark) t.picks = c.pick;
       if (ph === "bust") t.bust = c.bust;
@@ -367,14 +397,14 @@ export class Game {
     if (ph === "cons" || ph === "final") v.ending = S.ending;
     if (id) {
       const p = this.by(id); if (!p) return v;
-      const me = v.me = { id, vip: p === vip, score: p.score, con: p.con && ph !== "lobby" ? { text: p.con.text, pts: p.con.pts } : null, inTurn: !!(c && c.act.includes(id)) };
+      const me = v.me = { id, vip: p === vip, score: p.score, learned: ph === "learn" && S.learn.done[id] !== undefined ? S.learn.done[id] : null, con: p.con && ph !== "lobby" ? { text: p.con.text, pts: p.con.pts } : null, inTurn: !!(c && c.act.includes(id)) };
       if (turnOn && me.inTurn) {
         me.pick = c.pick[id];
         const h = c.h[id];
-        if (h) { me.note = { text: h.text, pts: h.pts, spoken: !!h.spoken, claimed: !!h.claimed, busted: !!h.busted, mate: !!h.mate }; me.guess = c.guess[id] || null; }
+        if (h) { me.note = { tip: h.tip || (h.spoken ? SPOKEN_TIP : TIP[h.k]), seen: !!c.seen[id], text: h.text, pts: h.pts, spoken: !!h.spoken, claimed: !!h.claimed, busted: !!h.busted, mate: !!h.mate }; me.guess = c.guess[id] || null; }
         if (ph === "argue") { me.bustUsed = c.busts.some((b) => b.by === id); if (!v.cur.noBust) me.sus = c.act.filter((o) => o !== id && this.by(o) && c.h[o]).map((o) => ({ id: o, opts: c.h[o].opts, busted: !!c.h[o].busted })); }
         if (ph === "claims") me.votes = c.votes[id] || {};
-        if (ph === "scores") me.gain = c.gains[id] || 0;
+        if (ph === "scores") me.gain = p.score - (c.start[id] || 0);
       }
       if (v.fin) { me.bet = S.fin.bets[id] || null; me.sealed = v.fin.pid === id; if (me.sealed) me.secret = S.sealed[S.fin.i].text; }
     }

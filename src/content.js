@@ -2,30 +2,30 @@
 // Prefix a line's text with "*" to put it in the Holiday pack (only used when that pack is on).
 
 export const WHO = [
-"Who here would survive longest in a zombie apocalypse?","Who here would be the first one out in a horror movie?","Who here would accidentally join a cult and end up running it?",
+"Who here would survive longest in a zombie apocalypse?","Who here would be the first one out in a horror movie?",
 "Who here has the most suspicious search history?","Who here would get lost in a building with one hallway?","Who here would win a fight against a goose?",
 "Who here would lose a fight against a goose?","Who here would be a terrible spy?","Who here is secretly a brilliant spy already?","Who here would talk their way out of a speeding ticket?",
 "Who here would laugh at the worst possible moment?","Who here would become unbearable after winning the lottery?","Who here would eat something off the floor and defend it?",
-"Who here would get banned from a buffet?","Who here would cry at a commercial?","Who here would be first to befriend an alien?","Who here would sell the rest of us out for pizza?",
+"Who here would get banned from a buffet?","Who here would cry at a commercial?","Who here would be first to befriend an alien?",
 "Who here would get famous for something really stupid?","Who here has the strongest 'let me speak to the manager' energy?","Who here would forget their own wedding date?",
-"Who here would adopt a raccoon?","Who here has definitely waved at someone who wasn't waving at them this week?","Who here would write a one-star review of a sunset?",
+"Who here would adopt a raccoon?",
 "Who here would be the best getaway driver?","Who here would be the worst getaway driver?","Who here would start a business that only sells one very odd thing?",
-"Who here would still get carded at age 60?","Who here would ruin a surprise party?","Who here would thrive with no phone for a month?","Who here would last eleven minutes with no phone?",
-"Who here would win a reality show by being nice?","Who here would win a reality show by being pure evil?","Who here would argue with a GPS?","Who here would lose an argument with a GPS?",
-"Who here would name a houseplant and grieve it properly?","Who here would get a tattoo with a typo?","Who here would be the best villain?","Who here would make the best ghost?",
+"Who here would still get carded at age 60?","Who here would ruin a surprise party?","Who here would thrive with no phone for a month?",
+"Who here would win a reality show by being nice?","Who here would win a reality show by being pure evil?",
+"Who here would get a tattoo with a typo?","Who here would be the best villain?","Who here would make the best ghost?",
 "Who here would haunt people just to be petty?","Who here would accidentally reply-all to the whole company?","Who here would survive alone on a desert island?",
 "Who here would be voted off the island first?","Who here would pack nine shoes and no underwear?","Who here would confidently give wrong directions?",
-"Who here would take a board game way too seriously?","Who here cheats at board games?","Who here would be president of a very small country?","Who here would start a feud with a neighbour's cat?",
-"Who here would sleep through a fire alarm?","Who here would order for the whole table without asking?","Who here would become a wizard if it only took a weekend course?",
+"Who here would take a board game way too seriously?","Who here cheats at board games?","Who here would be president of a very small country?",
+"Who here would sleep through a fire alarm?","Who here would order for the whole table without asking?",
 "Who here would be the best at witness protection?","Who here would blow their cover in witness protection by lunch?","Who here would read the terms and conditions?",
 "Who here would try to pet something that clearly shouldn't be petted?","Who here would be recognised by staff at a drive-thru?","Who here would get into a dance battle and win?",
 "Who here would get into a dance battle and pull a hamstring?","Who here would invent a holiday about themselves?","Who here would have the worst karaoke song choice?",
 "Who here would make friends in a hospital waiting room?","Who here would be the first to eat the mystery leftovers?","Who here would last longest in total silence?",
-"Who here would break first in total silence?","Who here would blame the dog when there is no dog?","Who here would be the best person to be stuck in an elevator with?",
+"Who here would break first in total silence?","Who here would be the best person to be stuck in an elevator with?",
 "Who here would be the worst person to be stuck in an elevator with?","Who here would start clapping when the plane lands?","Who here would build the furniture without the instructions?",
-"Who here has the most leftover screws after building furniture?","Who here would have a secret second family of ducks?","Who here would be most dangerous with a megaphone?",
-"Who here would lie about having seen the movie?","Who here would trip on a flat, dry, empty floor?","Who here would become best friends with their kidnapper?",
-"Who here would be returned by their kidnapper?","Who here would open a restaurant with only bad ideas?","Who here would be great in a crisis?","Who here IS the crisis?",
+"Who here has the most leftover screws after building furniture?","Who here would be most dangerous with a megaphone?",
+"Who here would lie about having seen the movie?","Who here would trip on a flat, dry, empty floor?",
+"Who here would open a restaurant with only bad ideas?","Who here would be great in a crisis?",
 "*Who here would be on Santa's naughty list by January 2nd?","*Who here would regift a present to the person who gave it to them?","*Who here would fall off the roof putting up lights?",
 "*Who here would get caught shaking the presents?","*Who here would survive one shift as a mall elf?","*Who here would eat Santa's cookies and frame a sibling?",
 "*Who here would start a fight over the last roast potato?","*Who here would fake a smile the worst while opening socks?","*Who here would take a snowball fight much too far?",
@@ -33,94 +33,69 @@ export const WHO = [
 ];
 
 export const TOT = [
-["You can only have one for the rest of your life.","Every couch is slightly damp","Every chair is slightly too tall"],["Pick your permanent sound effect.","A squeak with every step","A trombone when you sit"],
-["Which is the better superpower?","Fly, but only at walking speed","Invisible, but only when nobody's looking"],["Which one fights harder?","One horse-sized duck","A hundred duck-sized horses"],
-["Which is the greater betrayal?","Watching the next episode alone","Eating someone's labelled leftovers"],["Pick your transport for life.","A very slow dragon","A very fast shopping cart"],
-["Which would you rather hear at 3 a.m.?","A small giggle","Your own voice from downstairs"],["Pick one to delete from history.","Mosquitoes","Group projects"],
-["Which one is more trustworthy?","A man with a clipboard","A dog in a tie"],["Choose your prison.","A mall that never closes","An airport that never opens"],
-["Is it soup?","Cereal is soup","Cereal is absolutely not soup"],["Settle this forever.","A hot dog is a sandwich","A hot dog is its own thing"],
-["Which is worse to step on?","A plastic brick","A wet mystery"],["Pick your new job.","Professional line-stander","Bee negotiator"],
-["What's the worse way to lose an argument?","They were right","They say 'I'm not even mad'"],["You must wear one every day.","Swim goggles","A cape"],
-["Which apology is worse?","'Sorry you feel that way'","A card signed by everyone but them"],["Pick your roommate.","A ghost who does dishes","A living person who does not"],
-["Choose your curse.","Always slightly sticky","Always slightly late"],["Which has the stronger vibe?","Sunday at 6 p.m.","Tuesday at 11 a.m."],
-["Which animal is hiding something?","Owls","Geese"],["Pick one to be able to talk to.","Your pet","Your fridge"],
-["The toilet paper goes:","Over, obviously","Under, like a free spirit"],["Which is more impressive?","Folding a fitted sheet","Parallel parking first try"],
-["You can only keep one.","Cheese","The entire internet"],["Pick your theme music.","Dramatic opera","Elevator jazz"],
-["Which one would you rather fight in a parking lot?","A mime","A magician"],["What's the more powerful move?","Leaving without saying goodbye","Saying goodbye for 90 minutes"],
-["Which is the better last meal?","Everything on the kids' menu","One perfect grilled cheese"],["Pick your weakness.","Can't resist a dare","Can't resist a discount"],
-["Which is worse?","Forgetting a name immediately","Being called the wrong name for years"],["Socks and sandals.","A crime","Freedom"],
-["Which robot do you let in the house?","One that cooks but judges you","One that cleans but sings"],["Pick your warning label.","Contents under pressure","May contain nuts"],
-["Which is the more unhinged breakfast?","Cold pizza","Hot salad"],["Your clone shows up. You:","Split the chores","One of you has to go"],
-["Pineapple on pizza.","Belongs there","Call the authorities"],["Pick your ending.","Lost at sea, legendary","Found at a mall, confused"],
-["Which one has more power?","The person with the aux cord","The person with the thermostat"],["Choose your nemesis.","A smug swan","A polite child genius"],
-["Which is the greater lie?","'On my way'","'I'm fine'"],["You get one, free, forever.","Parking","Snacks"],
-["What are you more afraid of?","A phone call","The deep ocean"],["Which one's the real sport?","Assembling a tent","Leaving a party with kids"],
-["You're trapped with one song forever.","A birthday song","A jingle for mattresses"],["Pick your bodyguard.","Seventeen loyal chickens","One indifferent bear"],
-["Which would you rather be at a party?","Overdressed","Underdressed"],["Which is better?","The pillow's cold side","The brownie's corner piece"],
-["Pick a tail.","Big fluffy one","Long useful one"],["Who's the bigger menace?","Slow walkers in a group","People who recline the plane seat"],
-["*What's the superior Christmas food?","The main dinner","The leftovers sandwich at 11 p.m."],["*Is it a tree topper?","Star","Angel"],["*Which is worse to receive?","A gym membership","A framed photo of the giver"],
-["*When do decorations come down?","The minute it's over","When spring makes it embarrassing"],["*Which job at the North Pole?","Toy tester","Reindeer HR"],["*Choose your holiday crisis.","Oven dies at noon","Uncle finds the karaoke machine"],
-["*Fruitcake.","Underrated","A doorstop with raisins"],["*Presents get opened:","Christmas Eve","Christmas morning, like civilised people"]
+["Is a hot dog a sandwich?","Yes, it's a sandwich","No, it isn't"],["Does pineapple belong on pizza?","Yes, it's great","No, never"],["Which is better?","Morning showers","Night showers"],["Which way should toilet paper hang?","Over","Under"],
+["Which would you rather give up forever?","Cheese","Chocolate"],["Which would you rather lose for a week?","Your phone","Your car"],["What's the better pet?","Dog","Cat"],["Which vacation is better?","Beach","Mountains"],
+["Is it okay to recline your seat on a plane?","Yes, it's my seat","No, it's rude"],["Which is worse?","Being too hot","Being too cold"],["How should you eat pizza?","With your hands","Knife and fork is fine"],["Which superpower would you pick?","Flying","Being invisible"],
+["Is it okay to text 'K' as a reply?","Yes, it's fine","No, it's hostile"],["Which is the better breakfast?","Sweet","Savoury"],["Should you take your shoes off at someone's house?","Always","Only if they ask"],["Would you want to know the day you'll die?","Yes","No way"],
+["Which would you rather have?","More money","More free time"],["Is it okay to be 15 minutes late to a party?","Yes, that's normal","No, late is late"],["Is it okay to regift a present?","Yes, nothing wasted","No, that's awful"],["Would you rather live in...","A big city","The middle of nowhere"],
+["Which is harder?","Being a parent","Being a teenager"],["Is it okay to go through your partner's phone?","Never","Sometimes"],["Which is worse at a restaurant?","Slow service","Bad food"],["Would you go to space if it was free?","Yes, right now","No thanks"],
+["Is water wet?","Yes","No"],["Should you split the bill evenly, or pay for what you had?","Split it evenly","Pay for your own"],["Is it okay to wear socks with sandals?","Yes, comfort first","No, never"],["Is it okay to eat in the shower?","Yes, why not","Absolutely not"],
+["Which would you rather travel to?","The past","The future"],["Is it okay to have your phone out at dinner?","Yes, within reason","No, put it away"],["Which is better?","The book","The movie"],["Which would you rather be?","Really funny","Really smart"],
+["Is golf a sport?","Yes, obviously","No, it's a hobby"],["Is a video game a waste of time?","No, it's a real hobby","Yes, mostly"],["Is ketchup okay on eggs?","Yes","That's disgusting"],["Which is worse to step on barefoot?","A toy brick","Something wet"],
+["Is it okay to leave a party without saying goodbye?","Yes, just slip out","No, say goodbye"],["Which would you rather meet?","Your great-great-grandparents","Your great-great-grandkids"],["Do you make your bed every day?","Yes, and you should","No, what's the point"],["Is it okay to ask someone what they earn?","Yes, be open","No, that's private"],
+["Which would you rather win?","An Olympic medal","The lottery"],["Should you warn a friend if you don't like their partner?","Yes, tell them","No, stay out of it"],["Is cereal okay for dinner?","Yes, perfect dinner","No, that's sad"],["Could you live without the internet for a month?","Easily","No chance"],
+["Is it cheating to use hints in a puzzle game?","Yes","No"],["Would you eat bugs if they tasted good?","Yes","Never"],["Which one is more annoying?","Loud chewing","Loud typing"],["Are ghosts real?","Yes, or probably","No"],
+["Do aliens exist?","Yes, somewhere","No"],["Is it okay to fake being sick to skip work?","Yes, now and then","No, never"],
+["*Real tree or fake tree?","Real","Fake"],["*When should you open presents?","Christmas Eve","Christmas morning"],["*When should the decorations come down?","Right after Christmas","Whenever you feel like it"],["*What's better?","Christmas dinner","The leftovers the next day"],
+["*Is it too early to play Christmas music in November?","Yes, way too early","No, bring it on"],["*Is fruitcake actually good?","Yes","No"],["*Is a gift card a good present?","Yes, it's perfect","No, it's lazy"]
 ];
 
 export const VERDICT = [
-["The Empty Box","The accused finished the last cookie and put the empty box back in the cupboard."],["The Thermostat Affair","The accused turned the heat up two degrees and said, 'I didn't touch it.'"],
-["The Long Goodbye","The accused said 'one quick story' at the door. Forty minutes passed."],["The Speakerphone Incident","The accused took a full video call on a quiet train."],
-["The Fake Phone Call","The accused pretended to be on the phone to avoid a neighbour. The phone then rang."],["The Shopping Cart","The accused left a shopping cart in a parking spot, eleven steps from the cart return."],
-["Grand Theft Fry","The accused said 'I'm not hungry,' then ate a third of someone else's fries."],["The Birthday Text","The accused forgot a best friend's birthday, then texted 'I was waiting for you to say something.'"],
-["The Seat Swap","The accused boarded a plane, sat in someone's window seat, and pretended to be asleep."],["The Spoiler","The accused spoiled the finale, then said 'it's been out for two days.'"],
-["The Gym Selfie","The accused spent 50 minutes at the gym. Four were exercise."],["The Microwave Fish","The accused reheated fish in the office microwave. On a Monday."],
-["The Imaginary Dog","The accused invented a dog to get out of plans, and now has to keep the dog's story straight."],["The Potluck","The accused brought one bag of ice to a potluck and took home three containers of leftovers."],
-["The Snooze Conspiracy","The accused set nine alarms, five minutes apart, and slept through all of them. Nobody else did."],["The Wrong Baby","The accused said 'what a beautiful boy' about a girl, and doubled down for ten minutes."],
-["The Left-On Read","The accused read the message, replied in their head, and stands by that."],["The Loud Chewer","The accused ate chips during the quietest scene in the movie. Slowly. To be polite."],
-["The One Sock","The accused put a single unmatched sock in a sibling's drawer to make them question reality."],["The Self-Checkout","The accused entered fancy organic apples as regular apples."],
-["The Humble Brag","The accused said 'I'm so clumsy, I keep dropping my trophies.'"],["The Milk Trick","The accused returned the milk to the fridge with one single drop left in it."],
-["The Group Photo","The accused posted the photo where they looked great and everyone else was mid-blink."],["The Backseat Driver","The accused gasped sharply at a green light, from the passenger seat."],
-["The Lawn War","The accused mowed exactly up to the property line and not one blade further."],["The Wi-Fi Name","The accused renamed their Wi-Fi 'I Can Hear You Singing' at an apartment block."],
-["The Nice Pen","The accused borrowed a nice pen in 2019. It's in their pocket right now."],["The Two Trips","The accused carried 14 grocery bags in one trip, dropped the eggs, and called it a success."],
-["The Fake Laugh","The accused laughed at the boss's joke before the punchline."],["The Dishwasher","The accused re-stacked a dishwasher somebody else had just finished stacking. While they watched."],
-["The Escape Room","The accused found a clue, told nobody, and solved it alone at the end for glory."],["The Haircut","The accused said 'did you get a haircut?' in a tone."],
-["The Parade Wave","The accused let one car merge and expected a lifetime of gratitude."],["The Accent","The accused came back from four days abroad with a new accent."],
-["The Playlist","The accused was handed the music at a party and chose a 14-minute jazz piece."],["The Reply","The accused was asked 'how are you?' and actually answered."],
-["The Ladder","The accused borrowed a ladder, then hosted the lender at a party with that ladder in plain view."],["The Pigeon","The accused has been feeding one specific pigeon and calls it 'my guy.'"],
-["The Recipe","The accused gave out their famous recipe but left out one ingredient."],["The Elevator","The accused saw someone running for the elevator and pressed the button. The other button."],
-["The Nap","The accused said they were 'resting their eyes' and snored through a wedding."],["The Tip","The accused cooked one meal and has mentioned it every day since."],
-["The Parking Note","The accused left a note reading 'nice parking' on a perfectly parked car, for fun."],["The Trivia Night","The accused checked the answer in the bathroom and came back suspiciously confident about Bolivia."],
-["The Plant","The accused killed their friend's plant while house-sitting, bought a lookalike, and said nothing. For six years."],["The Coupon","The accused held up a line of nine people over a 30-cent coupon. And won."],
-["The Umbrella","The accused took an umbrella from the restaurant stand. It was not their umbrella. It was nicer."],["The Tour Guide","The accused gave strangers a full history of a statue. All of it was made up."],
-["*The Regift","The accused regifted a candle. The original gift tag was still on it."],["*The Early Elf","The accused put up the tree on the first of November and played one song on repeat."],
-["*The Peek","The accused opened a present early, re-wrapped it perfectly, and gave an award-winning gasp on the day."],["*The Dry Turkey","The accused served a turkey so dry it needed a lawyer, and asked everyone if it was good."],
-["*Secret Santa Fraud","The accused rigged the Secret Santa draw to get the easy person."],["*The Tape","The accused used the last of the tape and hid the empty roll."],
-["*The Matching Pyjamas","The accused forced nine adults into matching pyjamas and hired a photographer."],["*The Last Chocolate","The accused ate only the good ones from the box and left the coconut."]
+["The Empty Box","Someone finished the last cookie and put the empty box back in the cupboard."],["The Thermostat Affair","Someone turned the heat up two degrees and said, 'I didn't touch it.'"],
+["The Long Goodbye","Someone said 'one quick story' at the door. Forty minutes passed."],["The Speakerphone Incident","Someone took a full video call on a quiet train."],
+["The Fake Phone Call","Someone pretended to be on the phone to avoid a neighbour. The phone then rang."],["The Shopping Cart","Someone left a shopping cart in a parking spot, eleven steps from the cart return."],
+["Grand Theft Fry","Someone said 'I'm not hungry,' then ate a third of someone else's fries."],["The Birthday Text","Someone forgot a best friend's birthday, then texted 'I was waiting for you to say something.'"],
+["The Seat Swap","Someone boarded a plane, sat in someone's window seat, and pretended to be asleep."],["The Spoiler","Someone spoiled the finale, then said 'it's been out for two days.'"],
+["The Gym Selfie","Someone spent 50 minutes at the gym. Four were exercise."],["The Microwave Fish","Someone reheated fish in the office microwave. On a Monday."],
+["The Imaginary Dog","Someone invented a dog to get out of plans, and now has to keep the dog's story straight."],["The Potluck","Someone brought one bag of ice to a potluck and took home three containers of leftovers."],
+["The Snooze Conspiracy","Someone set nine alarms, five minutes apart, and slept through all of them. Nobody else did."],
+["The Left-On Read","Someone read the message, replied in their head, and stands by that."],["The Loud Chewer","Someone ate chips during the quietest scene in the movie. Slowly. To be polite."],
+["The Self-Checkout","Someone entered fancy organic apples as regular apples."],
+["The Milk Trick","Someone returned the milk to the fridge with one single drop left in it."],
+["The Group Photo","Someone posted the photo where they looked great and everyone else was mid-blink."],
+["The Wi-Fi Name","Someone renamed their Wi-Fi 'I Can Hear You Singing' at an apartment block."],
+["The Nice Pen","Someone borrowed a nice pen in 2019. It's in their pocket right now."],
+["The Dishwasher","Someone re-stacked a dishwasher somebody else had just finished stacking. While they watched."],
+
+["The Accent","Someone came back from four days abroad with a new accent."],
+["The Playlist","Someone was handed the music at a party and chose a 14-minute jazz piece."],
+["The Ladder","Someone borrowed a ladder, then hosted the lender at a party with that ladder in plain view."],
+["The Recipe","Someone gave out their famous recipe but left out one ingredient."],["The Elevator","Someone saw someone running for the elevator and pressed the button. The other button."],
+["The Nap","Someone said they were 'resting their eyes' and snored through a wedding."],["The Tip","Someone cooked one meal and has mentioned it every day since."],
+["The Trivia Night","Someone checked the answer in the bathroom and came back suspiciously confident about Bolivia."],
+["The Plant","Someone killed their friend's plant while house-sitting, bought a lookalike, and said nothing. For six years."],["The Coupon","Someone held up a line of nine people over a 30-cent coupon. And won."],
+["The Umbrella","Someone took an umbrella from the restaurant stand. It was not their umbrella. It was nicer."],
+["*The Regift","Someone regifted a candle. The original gift tag was still on it."],["*The Early Elf","Someone put up the tree on the first of November and played one song on repeat."],
+["*The Peek","Someone opened a present early, re-wrapped it perfectly, and gave an award-winning gasp on the day."],["*The Dry Turkey","Someone served a turkey so dry it needed a lawyer, and asked everyone if it was good."],
+["*Secret Santa Fraud","Someone rigged the Secret Santa draw to get the easy person."],["*The Tape","Someone used the last of the tape and hid the empty roll."],
+["*The Matching Pyjamas","Someone forced nine adults into matching pyjamas and hired a photographer."],["*The Last Chocolate","Someone ate only the good ones from the box and left the coconut."]
 ];
 
 export const DRAFT = [
-["You're stranded on a desert island. The group gets one.","A trampoline","2,000 wet wipes","One confident pirate","A working fax machine"],["Pick our getaway vehicle.","Ice cream truck","Two horses, one saddle","School bus","A canoe on wheels"],
-["We're starting a band. What are we called?","Moist Regret","The Lukewarms","Legal Trouble","Dad's Garage Door"],["Choose our weapon for the food fight.","Cold spaghetti","Whole pineapple","Pudding cannon","Frozen peas"],
-["What's the worst thing to hear from a pilot?","'Huh.'","'First time for everything!'","'Does anyone have a charger?'","'Let's see what this does.'"],["Pick our team mascot.","A damp owl","Kevin (just a guy)","An angry potato","Two raccoons in a coat"],
-["What do we serve at our terrible restaurant?","Beige Surprise","Soup you eat with a fork","Cold toast flight","Chef's Apology"],["What's the best thing to yell when you jump out of a cake?","'I live here now!'","'Nobody move!'","'Is this the dentist?'","'It's gluten-free!'"],
-["We get one superpower to share.","Perfect parking spots","Stop time, 4 seconds","Talk to pigeons","Endless clean socks"],["What's the worst museum?","Museum of Damp","Hall of Used Straws","The Printer Experience","Gravel: A History"],
-["What do we name the baby dragon?","Gary","Toastmaker","Deborah the Unending","Snack"],["Pick the worst first-date location.","A tax office","Your ex's garage sale","A silent maze","An escape room with your mom"],
-["Which excuse gets us out of anything?","'My fish has a recital'","'I'm between knees'","'The moon said no'","'I've been summoned'"],["Who do we send to negotiate with the aliens?","A kindergarten teacher","A used car salesman","Somebody's grandma","A golden retriever"],
-["What's in the mystery briefcase?","Another briefcase","Ham","The other sock","Everyone's texts, printed"],["What's the most suspicious thing to buy in bulk?","Left gloves","Fake moustaches","Trophies","Doorbells"],
-["What's the worst superhero?","Captain Lukewarm","The Interrupter","Damp Boy","Professor Actually"],["Pick our house rule.","No shoes, no opinions","Every exit needs a bow","Speak only in movie-trailer voice","Tuesdays don't count"],
-["What do we steal from the fancy hotel?","The chandelier","One very good pillow","The piano","The manager's confidence"],["What's the best last-second Halloween costume?","'Tired'","Ghost, but it's a towel","A normal person","Lamp"],
-["What do we put on the flag of our new country?","A shrug","One big sandwich","A goose, screaming","Terms and conditions"],["Which job would we be fired from fastest?","Lifeguard","Librarian","Bomb squad","Mall Easter Bunny"],
-["Worst thing to find in your pocket?","Someone else's keys","Warm soup","A note: 'turn around'","A tiny pocket"],["Pick the group's new handshake.","Double elbow and a spin","Slow nod, no touching","The full lasso","Forehead bump"],
-["What does the ghost in our house want?","Better Wi-Fi","To see the finale","An apology","The good chair back"],["What's our crime family's front business?","Trampoline repair","Wedding doves","A single vending machine","Artisan gravel"],
-["What's the worst thing to whisper to a stranger?","'It's done.'","'Nice shoes. Mine soon.'","'They know.'","'Meow.'"],["What do we bring back from the past?","A dinosaur, small","Giant phones","Capes at work","Duels, but with bread"],
-["Pick our sports team's strategy.","Cry early","Seventeen goalies","Confuse them with jazz","Bribe the mascot"],["What's the least comforting thing on a safety sign?","'Good luck'","'Again'","'You'll know'","'Ask Greg (Greg is gone)'"],
-["What's the best thing to do with a million rubber ducks?","Fill one car","Army","Release them, say nothing","Throne"],["Which smell should be a candle?","New shoes","Slightly burnt toast","Victory","Grandpa's garage"],
-["What's the best way to enter a room?","Fog machine","Backwards","Mid-argument","On someone's shoulders"],["What's the worst prize on a game show?","A used sponge","Your own stuff back","A boat, but only the front","Lunch with the host's lawyer"],
-["Which app should exist?","Tells you who's lying","Rates your parking","Finds your other sock","Ends conversations"],["What's the villain's secret weakness?","Compliments","Loose carpet","Baby goats","Being asked to help move"],
-["What should we never have taught the parrot?","The PIN","That laugh","Legal language","How to order pizza"],["We need a fourth for the heist crew.","A retired mime","Someone called 'Fingers'","A very calm toddler","The guard's cousin"],
-["What do we do with the body... of water?","Swim in it","Name it Steve","Sell tickets","Drink it slowly"],["What's the most dramatic thing to do in a grocery store?","Faint at the prices","Duel with baguettes","Propose at the deli","Return one grape"],
-["*What does Santa actually want left out?","Nachos","A signed waiver","A nap","Espresso"],["*Pick the replacement reindeer.","A moose with anger issues","Six huskies","A motorbike","Dave"],["*What's the worst stocking stuffer?","Warm egg","Homework","One AA battery","A subpoena"],
-["*What ruined the holiday photo?","The cat, airborne","Grandpa's thumb","A small fire","Everyone's real feelings"],["*Name our holiday movie.","Snowed In With My Dentist","Sleigh Another Day","The Mistletoe Audit","A Very Damp Christmas"],["*What do the elves do in January?","Therapy","Lawsuits","Cruise ship","Nothing. Loudly."]
+["What's the best pizza topping?","Pepperoni","Mushrooms","Just cheese","Pineapple"],["What's the worst chore?","Dishes","Laundry","Cleaning the bathroom","Taking out the garbage"],["Which season is best?","Spring","Summer","Fall","Winter"],["What's the best way to eat potatoes?","Fries","Mashed","Roasted","Chips"],
+["What's the best movie snack?","Popcorn","Candy","Nachos","Something you snuck in"],["What makes the worst roommate?","Messy","Loud","Never pays on time","Eats your food"],["Which would you save from a house fire?","Photos","Phone","Laptop","Favourite clothes"],["What's the best day of the week?","Friday","Saturday","Sunday","Thursday"],
+["Zombies are coming. Where do we hide?","A mall","A farm","A boat","A school"],["We won a million dollars together. What do we do?","Split it","Buy a house to share","One giant trip","Start a business"],["Which animal would be the best to ride to work?","Elephant","Giant dog","Ostrich","Dolphin"],["What's the most annoying thing in a movie theatre?","Talking","Phones","Loud eating","Kicking your seat"],
+["What's the best superpower for everyday life?","Reading minds","Teleporting","Stopping time","Super speed"],["What's the worst thing to run out of?","Toilet paper","Coffee","Phone battery","Gas"],["Which job would be the hardest?","Teacher","Nurse","Chef","Police officer"],["What's the best ice cream flavour?","Vanilla","Chocolate","Mint chocolate chip","Cookie dough"],
+["You can only eat one food forever.","Pizza","Tacos","Sushi","Burgers"],["What's the worst way to break up?","By text","In public","Through a friend","Just disappear"],["What's the best kind of party?","House party","Dinner party","Karaoke night","Game night"],["What would you bring to a desert island?","A knife","A boat","A best friend","A lifetime of books"],
+["What's the scariest?","Heights","Spiders","The deep ocean","Public speaking"],["What's the worst part of flying?","Security","Crying babies","The middle seat","Waiting for bags"],["What's the most important thing in a friend?","Loyal","Funny","Honest","Always there"],["What's the best time to be alive?","The 1980s","The 1990s","Right now","The far future"],
+["What's the best drive-thru order?","Burger and fries","Chicken nuggets","Just coffee","A milkshake"],["Which rule should be a law?","No phones at dinner","A four-day work week","Free snacks at work","Naps for adults"],["What's the best birthday?","Big party","Quiet dinner","A trip","Being left alone"],["What's the worst sound?","Alarm clock","Nails on a chalkboard","Baby crying","A mosquito at night"],
+["What's the best thing about being an adult?","Your own money","No bedtime","Eating whatever you want","Nobody's in charge of you"],["What would be hardest to give up for a year?","Coffee","Sugar","Social media","TV"],["What's the best sandwich?","Grilled cheese","Club","BLT","Peanut butter and jam"],["Which one ruins a road trip fastest?","Bad music","Too many stops","Someone carsick","Getting lost"],
+["Which celebrity life would you want?","Movie star","Pop star","Pro athlete","Famous chef"],["What's the best way to spend a rainy day?","Movies","Sleeping","Cooking","Games"],["What's the worst thing someone can do on a first date?","Be late","Talk about their ex","Be on their phone","Be rude to the waiter"],
+["*What's the best Christmas food?","Turkey","Stuffing","Mashed potatoes","Dessert"],["*What's the worst gift to get?","Socks","A gym membership","Nothing at all","Something you already gave them"],["*What's the best part of Christmas?","The food","The presents","The people","The time off"],["*What causes the most family fights at the holidays?","Politics","Board games","Cooking","Who's hosting"]
 ];
 
-// Everyone gets the same five answers.
-export const PRICE_OPTS = ["I'd do it for free","$100","$10,000","A million, minimum","Not for any money"];
+// Shown as "How much would we have to pay you to..."
+export const PRICE_OPTS = ["I'd do it for free","$100","$10,000","$1 million","No amount"];
 export const PRICE = [
 "Eat only beige food for a year.","Swap phones with your boss for a day.","Wear a full clown suit to every wedding you attend, forever.","Have your thoughts shown on a small screen for one hour.","Give up music for a year.",
 "Let the person on your left pick your next haircut.","Live in a tent in your own living room for six months.","Only whisper for a month.","Get a tattoo of this room's group photo.","Never eat cheese again.",
@@ -160,18 +135,6 @@ export const FACT = [
 ["*'Jingle Bells' was originally tied to Thanksgiving rather than Christmas.",0,"That's a popular story, but historians haven't found solid proof of it."],["*Male and female reindeer can both grow antlers.",1,"The only deer species where that's normal."],["*Norway gives London a Christmas tree every year.",1,"A thank-you for support in the Second World War, every year since 1947."],["*Mistletoe is a parasite.",1,"It taps into trees for water and nutrients. Romantic!"]
 ];
 
-export const LONE = [
-["Pick a door.","The red one","The tiny one","The one that's humming","The one marked 'No'"],["Pick a snack.","Salty","Sweet","Crunchy","'Mystery'"],["Pick a hiding place.","Under the bed","Behind the curtain","In the oven (off)","In plain sight"],
-["Pick a lucky number.","7","13","42","0.5"],["Pick a vehicle.","Scooter","Tank","Hot air balloon","Someone's back"],["Pick a planet to move to.","Mars","Saturn, for the view","Neptune","Just a big asteroid"],
-["Pick a hat.","Top hat","Sombrero-sized lampshade","Traffic cone","Bucket"],["Pick a wish.","Money","Snacks forever","Revenge","A slightly better chair"],["Pick a dinosaur.","The big bitey one","The long neck","The one with plates","A chicken"],
-["Pick a weather.","Fog","Thunder","Suspiciously nice","Sideways rain"],["Pick a colour for our submarine.","Yellow, sorry","Hot pink","Invisible","Beige"],["Pick a job in the castle.","Jester","Moat cleaner","Royal taster","The king's least favourite cousin"],
-["Pick a fruit to defend you.","Coconut","Grapes, thrown","Durian","One smug pear"],["Pick a day.","Friday","Sunday","Tuesday","The day after tomorrow"],["Pick an instrument.","Triangle","Kazoo","Church organ","Spoons"],
-["Pick a pie.","Apple","Cherry","Savoury","In the face"],["Pick an exit.","Window","Fire pole","Politely","Explosion"],["Pick a disguise.","Moustache","Tree","Confidence","Two kids in a coat"],
-["Pick a floor.","Penthouse","Basement","13th","The elevator itself"],["Pick a sea creature.","Dolphin","Blobfish","Giant squid","Crab with a knife"],["Pick a century to visit.","The 1800s","The 2300s","The 1000s","Any with plumbing"],
-["Pick a potato.","Fries","Mashed","Baked","Raw, eye contact"],["Pick a button.","Red","Green","The one with tape over it","All of them"],["Pick a bed.","Bunk, top","Bunk, bottom","Hammock","Pile of coats"],
-["Pick a sandwich shape.","Triangles","Rectangles","Uncut","Rolled"],["Pick a secret identity.","Accountant","Florist","Substitute teacher","Lighthouse keeper"],
-["*Pick a present.","The big one","The tiny one","The one that's ticking","The one that moved"],["*Pick a spot at Christmas dinner.","Head of the table","By the potatoes","The kids' table","Near the exit"],["*Pick a chocolate from the box.","Caramel","The purple one","Coconut","The one already bitten"],["*Pick a holiday sweater.","It lights up","It sings","It itches","It's just a normal sweater"]
-];
 
 // ---------- Spoken hustles: the room votes on whether they really happened ----------
 // {T} a named player. {W} a silly word, {P} a phrase. [text, points]
@@ -183,8 +146,8 @@ export const SPOKEN = [
 ["Speak only in questions for twenty seconds.",250],["Get someone to ask 'are you okay?'",300],["Use a sports metaphor nobody understands.",200],["Get {T} to agree with you out loud.",200],["Get {T} to say 'no' three times.",250],["Get {T} to say a number out loud.",200],
 ["Quote your 'grandfather'. The quote has to be invented.",200],["Get someone else to point at the TV.",200],["Get {T} to accuse somebody by name.",250],["Start a sentence with 'As a doctor' and get away with it.",300],["Get {T} to clap.",300],
 ["Get someone to explain something you already understand.",250],["Whisper something to {T} and make another player jealous of it.",250],["Get {T} to swap seats with anyone.",400],["Make a noise like a farm animal and pretend it wasn't you.",250],["Get {T} to raise a hand.",250],
-["Shake hands with {T}.",200],["Get everybody to go silent for three seconds.",400],["Get {T} to say your name.",200],["Gasp dramatically and make someone ask why.",200],["Get {T} to tell you what their hustle is. A lie counts.",300],["Tell {T} a secret. Any secret.",200],
-["Get {T} to say something nice about someone else here.",250],["Get {T} to show you something on their body, like a watch or a sock.",300],["Convince {T} you have no hustle at all, and get them to say so.",350],["Get someone to say 'that's not fair'.",300],["Make someone say 'What?' three times.",250],
+["Shake hands with {T}.",200],["Get everybody to go silent for three seconds.",400],["Get {T} to say your name.",200],["Gasp dramatically and make someone ask why.",200],["Get {T} to tell you what their mission is. A lie counts.",300],["Tell {T} a secret. Any secret.",200],
+["Get {T} to say something nice about someone else here.",250],["Get {T} to show you something on their body, like a watch or a sock.",300],["Convince {T} you have no mission at all, and get them to say so.",350],["Get someone to say 'that's not fair'.",300],["Make someone say 'What?' three times.",250],
 ["Get {T} to close their eyes.",350],["Pretend you know a famous person and get one follow-up question.",250],["Get {T} to do a little dance, seated is fine.",400],["Refer to yourself in the third person twice.",200],["Get {T} to roll their eyes.",200],["Tell a pun and get a groan.",200],
 ["Get {T} to pinky-promise something.",350],["Use {T}'s argument against them, word for word.",200],["Get somebody to count out loud.",300],["Get {T} to say something about their childhood.",250]
 ];
@@ -193,11 +156,10 @@ export const PHRASES = ["trust me","that's suspicious","I swear","absolutely not
 
 // ---------- Host lines ----------
 export const SHOWS = {
-who:{name:"Nominate a Friend",how:"Pick the person who fits best. The most popular answer scores."},
-tot:{name:"Two Bad Options",how:"Two choices, both wrong. The most popular answer scores."},
-verdict:{name:"The People vs. Common Sense",how:"You're the jury. The most popular verdict scores."},
-draft:{name:"The Committee Has Decided",how:"The group needs one answer. The most popular one scores."},
-price:{name:"What's Your Price?",how:"What would it cost? The most popular price scores."},
-fact:{name:"Real or Rubbish",how:"Decide if it's true. Only the correct answer scores."},
-lone:{name:"Don't Be Popular",how:"Backwards rules! The answer with the FEWEST people scores."}
+who:{name:"Which One of Us?",how:"Pick the person it fits best. +100 if you're on the most popular answer."},
+tot:{name:"Pick a Side",how:"Pick your side. +100 if you're on the most popular answer."},
+verdict:{name:"Is That Okay?",how:"Were they wrong? +100 if you're on the most popular answer."},
+draft:{name:"Pick the Best One",how:"Pick one and defend it. +100 if you're on the most popular answer."},
+price:{name:"Name Your Price",how:"How much would it take? +100 if you're on the most popular answer."},
+fact:{name:"True or False",how:"There's a real answer this time. +150 if you get it right."}
 };
