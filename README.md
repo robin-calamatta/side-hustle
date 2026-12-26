@@ -42,7 +42,8 @@ Port 1002 is only for running it at home; the deployed site uses normal https.
 To deploy on every push instead: put this folder in a GitHub repo, then in the Cloudflare dashboard go to
 Workers & Pages, create from that repo, and use `npm install` as the build command and `npx wrangler deploy` as the deploy command.
 
-After changing files in `public/`, bump `sh-4` in `public/sw.js`, then `npm run deploy` again.
+After changing anything, raise `VER` in `public/js/ver.js` and `sh-5` in `public/sw.js`, then deploy again. A game that's under
+way keeps its scores and replays the current turn, but it's kinder not to deploy while people are playing.
 
 ## TV tips
 

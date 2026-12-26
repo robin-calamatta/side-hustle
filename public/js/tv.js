@@ -1,11 +1,12 @@
 import { avatar } from "./avatar.js";
 import { connect } from "./net.js";
 import * as A from "./audio.js";
+import { VER } from "./ver.js";
 
 const $ = (s) => document.querySelector(s), stage = $("#stage"), scene = $("#scene"), over = $("#over"), cast = $("#cast");
 const pick = (l) => l[Math.floor(Math.random() * l.length)], esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 const box = (t, cls) => `<table class="${cls || ""}"><tr><td>${t}</td></tr></table>`;
-let V = null, P = null, key = "", got = 0, jobs = [], room, net;
+let saved = null, V = null, P = null, key = "", got = 0, jobs = [], room, net;
 
 // ---------- stage furniture ----------
 function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(innerHeight - 1080 * s) / 2}px) scale(${s})`; }
@@ -163,7 +164,7 @@ function ready() { const c = V.cur; stage.dataset.tone = c.show; if (!scene.quer
 
 function update() { // Runs on every message, for things that change inside a scene.
   const c = V.cur, ph = V.phase; if (c) scene.dataset.q = c.qid;
-  if (ph === "lobby") { const ids = all(), n = ids.length; row(ids, 930, n > 7 ? .82 : 1, "talk", 230, 1860); const need = V.min - n, l = scene.querySelector(".lede"); if (l) l.textContent = !n ? "Everyone gets a secret mission. Scan to join." : need > 0 ? `${need} more ${need === 1 ? "player" : "players"} to start.` : `${(V.players.find((p) => p.vip) || {}).name || "The first player"} can start the show.`; }
+  if (ph === "lobby") { const ids = all(), n = V.players.filter((p) => p.on).length; row(ids, 930, ids.length > 7 ? .82 : 1, "talk", 230, 1860); const need = V.min - n, l = scene.querySelector(".lede"); if (l) l.textContent = !n ? "Everyone gets a secret mission. Scan to join." : need > 0 ? `${need} more ${need === 1 ? "player" : "players"} to start.` : `${(V.players.find((p) => p.vip) || {}).name || "The first player"} can start the show.`; }
   if (ph === "learn") {
     const L = V.learn, r = scene.querySelector(".rdy"), done = V.players.filter((p) => !p.bot && L.in.includes(p.id)).length; if (r) r.textContent = L.all ? "Everyone's ready!" : `${done} of ${L.need} ready`;
     if (L.k === "pick" || L.k === "switch") placePicks(L); else row(all(), L.k === "goal" || L.k === "score" ? 940 : 930, .66, (id) => (L.in.includes(id) ? "ok" : ""));
@@ -180,8 +181,10 @@ function update() { // Runs on every message, for things that change inside a sc
 }
 
 function onState(v) {
+  if (v.ver && v.ver !== VER && sessionStorage.sh_ver !== String(v.ver)) { sessionStorage.sh_ver = v.ver; location.reload(); return; } // The game was updated: fetch the new screens.
+  if (v.hold) $("#paused").innerHTML = `<div class="d">HANG ON</div><p>Waiting for ${v.hold.map(esc).join(", ")} to come back.</p>`; else if (v.paused) $("#paused").innerHTML = `<div class="d">PAUSED</div><p>Snack break. The host's phone can start the show again.</p>`;
   P = V; V = v; got = performance.now();
-  const ids = {}; v.players.forEach((p, i) => { ids[p.id] = 1; const e = person(p); if (P && !P.players.some((q) => q.id === p.id)) A.sfx("pop", i); e.d.style.setProperty("--i", i); });
+  const ids = {}; v.players.forEach((p, i) => { ids[p.id] = 1; const e = person(p); if (P && !P.players.some((q) => q.id === p.id)) A.sfx("pop", i); e.d.style.setProperty("--i", i); e.d.firstChild.style.opacity = p.on ? 1 : .3; });
   for (const id in els) if (!ids[id]) { els[id].d.remove(); delete els[id]; }
   if (P && P.cur && v.cur && P.cur.picks && v.cur.picks && v.phase === "argue") for (const id in v.cur.picks) if (P.cur.picks[id] !== undefined && P.cur.picks[id] !== v.cur.picks[id]) A.sfx("hop");
   if (P && P.phase === "gut" && v.phase === "gut" && v.cur.in.length > P.cur.in.length) A.sfx("pop", v.cur.in.length);
@@ -206,15 +209,29 @@ setInterval(() => { // The big clock.
 
 // ---------- start up ----------
 async function open() {
-  let r = null; try { r = JSON.parse(sessionStorage.sh_room || "null"); } catch (e) {}
+  let r = saved;
   if (r) { const i = await fetch("/api/room/" + r.code).then((x) => x.json()).catch(() => ({})); if (!i.ok) r = null; }
-  if (!r) { r = await fetch("/api/rooms", { method: "POST" }).then((x) => x.json()); if (!r.code) throw 0; try { sessionStorage.sh_room = JSON.stringify(r); } catch (e) {} }
+  if (!r) { r = await fetch("/api/rooms", { method: "POST" }).then((x) => x.json()); if (!r.code) throw 0; try { } catch (e) {} }
+  r.at = Date.now(); saved = r; try { sessionStorage.sh_room = localStorage.sh_room = JSON.stringify(r); } catch (e) {}
   room = r; let seen = []; try { seen = JSON.parse(localStorage.sh_seen || "[]"); } catch (e) {}
-  net = connect(`/ws/${r.code}?role=tv&key=${r.key}`, { hello: () => ({ t: "seen", ids: seen }), onState, onError: () => { try { sessionStorage.removeItem("sh_room"); } catch (e) {} location.reload(); } });
+  net = connect(`/ws/${r.code}?role=tv&key=${r.key}`, { hello: () => ({ t: "seen", ids: seen }), onState, onError: () => { forget(); location.reload(); }, onStatus: (o) => stage.classList.toggle("offline", !o) });
 }
 const boot = () => open().catch(() => { corner("Can't reach the server. Trying again."); setTimeout(boot, 3000); });
-$("#gate").onclick = () => { $("#gate").remove(); A.unlock(); boot(); if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); };
-$("#gate").focus();
+const forget = () => { try { sessionStorage.removeItem("sh_room"); localStorage.removeItem("sh_room"); } catch (e) {} saved = null; };
+const wakeLock = () => { if (navigator.wakeLock && !document.hidden) navigator.wakeLock.request("screen").catch(() => {}); };
+const openShow = () => { $("#gate").remove(); A.unlock(); boot(); wakeLock(); };
+document.addEventListener("visibilitychange", wakeLock);
+(async () => {
+  let mine = null, other = null; try { mine = JSON.parse(sessionStorage.sh_room || "null"); other = JSON.parse(localStorage.sh_room || "null"); } catch (e) {}
+  if (mine) { // This screen was refreshed: go straight back into the game. Sound returns on the first click or key.
+    saved = mine; $("#gate").remove(); $("#snd").className = "on"; const on = () => { A.unlock(); $("#snd").className = ""; removeEventListener("click", on); removeEventListener("keydown", on); }; addEventListener("click", on); addEventListener("keydown", on); boot(); return;
+  }
+  $("#gate").onclick = openShow; $("#gate").focus();
+  if (other && Date.now() - (other.at || 0) < 6 * 3600e3) { // Opened again after closing the tab: offer the game that was running.
+    const i = await fetch("/api/room/" + other.code).then((x) => x.json()).catch(() => ({})); if (!i.ok || !i.seats || !$("#gate")) return;
+    saved = other; $("#gate i").textContent = `Carry on with room ${other.code}`; const n = document.createElement("button"); n.id = "fresh"; n.textContent = "Start a new room instead"; n.onclick = () => { n.remove(); forget(); openShow(); }; stage.appendChild(n); $("#gate").onclick = () => { n.remove(); openShow(); };
+  }
+})();
 let mt; addEventListener("mousemove", () => { stage.classList.add("mouse"); clearTimeout(mt); mt = setTimeout(() => stage.classList.remove("mouse"), 2500); });
 const tog = (k) => { if (k === "full") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); return; } A.setOn(k, !A.isOn(k)); $(`#ctl [data-k=${k}]`).className = A.isOn(k) ? "" : "no"; };
 $("#ctl").onclick = (e) => { const k = e.target.dataset.k; if (k) tog(k); };

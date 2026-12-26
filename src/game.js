@@ -1,4 +1,5 @@
 // Pure game rules. No networking in here: the server calls join/act/tick and sends out view().
+import { VER } from "../public/js/ver.js";
 import * as C from "./content.js";
 import { KINDS, CONS, EASY, TIP, SPOKEN_TIP, WHY, makeAuto, makeSpoken } from "./hustles.js";
 
@@ -19,10 +20,28 @@ const BOTS = ["Beep", "Toastbot", "Clank", "Gizmo", "Sir Wattson", "Bolt", "Dial
 export class Game {
   constructor(code, saved) {
     this.S = saved || {
-      code, phase: "lobby", left: 0, total: 0, paused: false, players: [], turn: -1, plan: [], cur: null, used: [], sealed: [], fin: null, learn: null, n: 0, lastShows: [], twists: [], ending: null,
+      ver: VER,      code, phase: "lobby", left: 0, total: 0, paused: false, players: [], turn: -1, plan: [], cur: null, used: [], sealed: [], fin: null, learn: null, n: 0, lastShows: [], twists: [], ending: null,
       cfg: { teach: true, len: "standard", holiday: false, spoken: true, argue: 60 },
     };
+    if (saved && saved.ver !== VER) this.upgrade();
   }
+  // The game was updated while people were playing: keep the scores and replay the current turn.
+  upgrade() {
+    const S = this.S, ph = S.phase; S.ver = VER; if (S.cfg.teach === undefined) S.cfg.teach = false; S.learn = S.learn || null;
+    if (ph === "lobby" || ph === "final") return;
+    if (ph === "cons") return this.final();
+    const x = { name: (id) => this.name(id) }, same = (c) => { try { return CONS[c.i].t(c.a, x) === c.text; } catch { return false; } };
+    for (const p of S.players) if (p.con && !same(p.con)) { p.con = null; if (S.turn < S.plan.length) this.giveCon(p); }
+    if (ph.startsWith("fin") && S.sealed.length) return this.askSeal(S.fin ? S.fin.i : 0);
+    S.sealed = S.sealed.filter((s) => s.turn <= S.turn);
+    if (S.turn < 0 || ph === "learn" || ph === "intro") return S.cfg.teach ? this.lesson(0) : this.nextTurn();
+    if (ph === "round" || ph === "scores") { if (ph === "round") S.turn--; return this.nextTurn(); }
+    if (S.cur) for (const p of S.players) if (S.cur.start && S.cur.start[p.id] !== undefined) p.score = S.cur.start[p.id];
+    if (S.cur && S.cur.twist) S.twists.unshift(S.cur.twist);
+    this.ask();
+  }
+  // Something broke mid-turn. Never leave a room frozen: move on.
+  recover() { try { this.S.cur = null; this.nextTurn(); } catch (e) { console.error(e); this.S.cur = null; this.S.fin = null; this.go("lobby", 0); } }
 
   // ---- people ----
   by(id) { return this.S.players.find((p) => p.id === id); }
@@ -36,7 +55,7 @@ export class Game {
     let p = S.players.find((x) => x.token === token);
     name = String(name || "").replace(/[<>&"]/g, "").trim().slice(0, 12) || "Mystery";
     if (p) { p.conn = true; if (S.phase === "lobby") { p.name = this.unique(name, p); p.av = av; } return p; }
-    if (S.players.length >= MAX_PLAYERS) { const b = S.phase === "lobby" && S.players.findIndex((x) => x.bot); if (b === false || b < 0) return null; S.players.splice(b, 1); }
+    if (S.players.length >= MAX_PLAYERS) { let b = S.phase === "lobby" && S.players.findIndex((x) => !x.conn && !x.bot); if (b === -1) b = S.players.findIndex((x) => x.bot); if (b === false || b < 0) return null; S.players.splice(b, 1); }
     if (!id || this.by(id)) id = "p" + Math.random().toString(36).slice(2, 10);
     p = { id, token, name: this.unique(name), av, score: 0, conn: true, bot: false, st: freshStats(), con: null };
     S.players.push(p);
@@ -44,7 +63,7 @@ export class Game {
     return p;
   }
   unique(name, self) { let n = name, i = 2; while (this.S.players.some((p) => p !== self && p.name.toLowerCase() === n.toLowerCase())) n = name.slice(0, 10) + " " + i++; return n; }
-  leave(id) { const p = this.by(id); if (!p) return; p.conn = false; if (this.S.phase === "lobby") this.S.players = this.S.players.filter((x) => x !== p); }
+  leave(id) { const p = this.by(id); if (!p) return; p.conn = false; } // Their seat, name and score stay put.
 
   // ---- flow ----
   go(phase, ms) { const S = this.S; S.phase = phase; S.left = S.total = ms === undefined ? TIME[phase] || 0 : ms; S.n++; S.early = false; }
@@ -263,6 +282,7 @@ export class Game {
   timeout() {
     const S = this.S, c = S.cur;
     switch (S.phase) {
+      default: return this.nextTurn();
       case "learn": return this.lesson(S.learn.i + 1);
       case "round": return this.ask();
       case "gut": return this.deal();
@@ -355,6 +375,7 @@ export class Game {
       }
       case "me": if (S.phase !== "lobby") return false; p.name = this.unique(String(m.name || "").replace(/[<>&"]/g, "").trim().slice(0, 12) || p.name, p); if (m.av) p.av = m.av; return true;
     }
+    if (m.t === "bye") { p.conn = false; if (S.phase === "lobby") S.players = S.players.filter((x) => x !== p); return true; }
     if (!vip) return false;
     switch (m.t) {
       case "start": if (S.phase !== "lobby") return false; this.start(); return true;
@@ -375,7 +396,7 @@ export class Game {
     const S = this.S, c = S.cur, ph = S.phase, vip = this.vip();
     const turnOn = c && !["lobby", "learn", "round", "finIntro", "finAsk", "finReveal", "cons", "final"].includes(ph);
     const v = {
-      code: S.code, phase: ph, n: S.n, left: Math.max(0, S.left), total: S.total, paused: S.paused, cfg: S.cfg, turn: S.turn + 1, turns: S.plan.length, round: S.plan[S.turn] || 0, min: MIN_PLAYERS,
+      ver: VER, code: S.code, phase: ph, n: S.n, left: Math.max(0, S.left), total: S.total, paused: S.paused, cfg: S.cfg, turn: S.turn + 1, turns: S.plan.length, round: S.plan[S.turn] || 0, min: MIN_PLAYERS,
       players: S.players.map((p) => ({ id: p.id, name: p.name, av: p.av, score: p.score, on: p.conn || p.bot, bot: p.bot, vip: p === vip })),
     };
     if (ph === "learn") {

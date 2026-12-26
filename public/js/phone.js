@@ -1,6 +1,7 @@
 import { avatar, randomAv, PARTS, PART_NAMES } from "./avatar.js";
 import { connect } from "./net.js";
 import { isApp, label } from "./install.js";
+import { VER } from "./ver.js";
 
 const $ = (s) => document.querySelector(s), app = $("#app"), sheet = $("#sheet");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -32,7 +33,7 @@ function draw(fresh) {
 async function look() { // Any rooms with people you've played with?
   if (V || page !== "home" || document.hidden || !(me.crew.length || me.room)) return;
   try { const r = await (await fetch("/api/live", { method: "POST", body: JSON.stringify({ crew: [me.id, ...me.crew].slice(0, 60) }) })).json(); let l = r.rooms;
-    if (me.room && Date.now() - me.room.at < 3 * 3600e3 && !l.some((x) => x.code === me.room.code)) { const i = await (await fetch("/api/room/" + me.room.code)).json(); if (i.ok && i.players) l = [{ code: me.room.code, host: "" }, ...l]; }
+    if (me.room && Date.now() - me.room.at < 3 * 3600e3 && !l.some((x) => x.code === me.room.code)) { const i = await (await fetch("/api/room/" + me.room.code)).json(); if (i.ok && i.seats) l = [{ code: me.room.code, host: "" }, ...l]; }
     if (JSON.stringify(l) !== JSON.stringify(rooms) && !V && page === "home" && !($("#code") && $("#code").value)) { rooms = l; draw(); } } catch {}
 }
 setInterval(look, 6000); document.addEventListener("visibilitychange", look);
@@ -42,16 +43,16 @@ async function tryCode(c) {
   c = String(c || "").toUpperCase().replace(/[^A-Z]/g, ""); if (c.length !== 4) return toast("Codes are four letters. Look at the TV.");
   let ok = false; try { ok = (await (await fetch("/api/room/" + c)).json()).ok; } catch { return toast("Can't reach the game. Check your Wi-Fi."); }
   if (!ok) { code = null; if (page !== "home") goTo("home"); return toast(`No room called ${c}. Check the TV.`); }
-  code = c; if (me.name && ui.fast) join(); else goTo("who"); ui.fast = false;
+  code = c; if (me.name && (ui.fast || (me.room && me.room.code === c && Date.now() - me.room.at < 6 * 3600e3))) join(); else goTo("who"); ui.fast = false;
 }
 function join() {
   history.replaceState(null, "", "/play?r=" + code); if (net) net.close(); online = true;
-  net = connect("/ws/" + code, { hello: () => ({ t: "join", token: me.token, id: me.id, name: me.name, av: me.av }), onStatus: (o) => { online = o; if (!o) toast("Reconnecting…"); }, onState,
+  net = connect("/ws/" + code, { hello: () => ({ t: "join", token: me.token, id: me.id, name: me.name, av: me.av }), onStatus: (o) => { online = o; document.body.classList.toggle("offline", !o); }, onState,
     onError: (e) => { leave(); toast({ full: "That room is full.", noroom: "That room has closed.", kicked: "The host removed you." }[e] || "Something went wrong."); } });
   if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {});
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && V && navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); });
-function leave() { if (net) net.close(); net = null; V = null; code = null; key = ""; closeSheet(); history.replaceState(null, "", "/play"); goTo("home"); }
+function leave() { document.body.classList.remove("offline"); if (net) net.close(); net = null; V = null; code = null; key = ""; closeSheet(); history.replaceState(null, "", "/play"); goTo("home"); }
 
 // ---------- in the game ----------
 const P = (id) => V.players.find((p) => p.id === id) || { name: "Someone", av: [0, 0, 0, 0, 0] };
@@ -69,8 +70,8 @@ const steps = () => { const i = STEP[V.phase]; return i === undefined || (V.cur 
 const RULES = `<h1>How to play</h1><div class="how3"><p><b>1. Pick</b> an answer to the silly question on the TV.</p><p><b>2. Read</b> your secret mission. Hold the red note.</p><p><b>3. Argue</b> out loud. Get your mission done while you do it. You can switch answers any time.</p><p><b>4. Accuse</b> anyone acting odd. Hit BUSTED and guess their mission: +300 if you're right, −150 if you're wrong.</p><p><b>5. Lights out</b> for the last 8 seconds. Nobody can see who switches.</p><p><b>The game can't hear you.</b> If your mission is something you say or do, tap “I did it” afterwards.</p><p>Missions are worth the most. Most points wins.</p></div>`;
 const SC = {
   lobby() {
-    const n = V.players.length, short = V.min - n;
-    return `<div class="me">${avatar(P(V.me.id).av)}</div><h1>You're in, ${esc(P(V.me.id).name)}!</h1><button class="btn p sm" data-a="edit">Change my look</button>` + (V.me.vip ? `<button class="btn g" data-a="send" data-t="start" ${short > 0 ? "disabled" : ""}>${short > 0 ? `Waiting for ${short} more` : "Start the show"}</button><div class="card"><h2>You're running the show</h2>${seg("len", [["quick", "Quick, 13 min"], ["standard", "Full, 20 min"], ["epic", "Epic, 28 min"]])}${seg("argue", [[40, "40s to argue"], [60, "60s"], [90, "90s"]])}${sw("teach", "Practice round first", "Two minutes. Best way to learn it.")}${sw("holiday", "Holiday pack", "Mixes in Christmas questions")}${sw("spoken", "Out-loud missions", "Like “Get Sam to say gravy.” Turn off if you can't hear each other.")}</div><div class="card"><h2>Players (${n} of 10)</h2><div class="chips">${V.players.map((p) => `<button class="chip" ${p.id === V.me.id ? "disabled" : `data-a="kick" data-p="${p.id}"`}>${esc(p.name)}${p.id === V.me.id ? "" : " ×"}</button>`).join("")}<button class="chip on" data-a="send" data-t="bot">+ Add a bot</button></div><p class="mut" style="font-size:15px;margin-top:10px">It's a talking game. Bots fill seats, but they can't argue back, so play with real people.</p></div>` : `<p class="c mut">${esc((V.players.find((p) => p.vip) || {}).name || "The host")} starts the show. ${n} in so far.</p>`);
+    const n = V.players.filter((p) => p.on).length, short = V.min - n;
+    return `<div class="me">${avatar(P(V.me.id).av)}</div><h1>You're in, ${esc(P(V.me.id).name)}!</h1><button class="btn p sm" data-a="edit">Change my look</button>` + (V.me.vip ? `<button class="btn g" data-a="send" data-t="start" ${short > 0 ? "disabled" : ""}>${short > 0 ? `Waiting for ${short} more` : "Start the show"}</button><div class="card"><h2>You're running the show</h2>${seg("len", [["quick", "Quick, 13 min"], ["standard", "Full, 20 min"], ["epic", "Epic, 28 min"]])}${seg("argue", [[40, "40s to argue"], [60, "60s"], [90, "90s"]])}${sw("teach", "Practice round first", "Two minutes. Best way to learn it.")}${sw("holiday", "Holiday pack", "Mixes in Christmas questions")}${sw("spoken", "Out-loud missions", "Like “Get Sam to say gravy.” Turn off if you can't hear each other.")}</div><div class="card"><h2>Players (${n} of 10)</h2><div class="chips">${V.players.map((p) => `<button class="chip" ${p.id === V.me.id ? "disabled" : `data-a="kick" data-p="${p.id}"`}>${esc(p.name)}${p.on ? "" : " (away)"}${p.id === V.me.id ? "" : " ×"}</button>`).join("")}<button class="chip on" data-a="send" data-t="bot">+ Add a bot</button></div><p class="mut" style="font-size:15px;margin-top:10px">It's a talking game. Bots fill seats, but they can't argue back, so play with real people.</p></div>` : `<p class="c mut">${esc((V.players.find((p) => p.vip) || {}).name || "The host")} starts the show. ${n} in so far.</p>`);
   },
   learn() {
     const L = V.learn, d = V.me.learned, wait = V.players.filter((p) => !p.bot && p.on && !L.in.includes(p.id)).map((p) => esc(p.name)), ok = d !== null, sk = V.me.vip ? `<button class="btn p sm" data-a="send" data-t="nolearn">Skip the practice</button>` : "", w = ok ? `<p class="c mut">${wait.length ? "Waiting for " + wait.join(", ") : "Everyone's ready!"}</p>` : "", top = `<p class="c lab">Practice, step ${L.i + 1} of ${L.of}</p>`, go = (t) => (ok ? "" : `<button class="btn g" data-a="learn" data-v="1">${t}</button>`);
@@ -112,6 +113,7 @@ const SC = {
 };
 
 function onState(v) {
+  if (v.ver && v.ver !== VER && sessionStorage.sh_ver !== String(v.ver)) { sessionStorage.sh_ver = v.ver; me.room = { code: v.code, at: Date.now() }; save(); location.replace("/play?r=" + v.code); return; } // The game was updated: fetch the new screens.
   const old = V; V = v; got = performance.now(); if (!v.me) return; const k = v.phase + v.n + (v.cur && v.cur.dark ? "d" : ""), fresh = k !== key; key = k;
   const crew = v.players.filter((p) => !p.bot && p.id !== me.id).map((p) => p.id); me.crew = [...new Set([...crew, ...me.crew])].slice(0, 50); if (v.me.id !== me.id) me.id = v.me.id;
   if (fresh) {
@@ -128,7 +130,7 @@ function onState(v) {
 function show(fresh) {
   const p = P(V.me.id), y = scrollY; document.body.classList.toggle("isdark", !!(V.cur && V.cur.dark));
   const waiting = V.cur && !V.me.inTurn && !["scores"].includes(V.phase);
-  app.innerHTML = `<div class="top">${avatar(p.av)}<span>${esc(p.name)}</span><span class="sc">${V.phase === "lobby" ? V.code : V.phase === "bust" && !ui.late ? "" : V.me.score}</span><button class="mn" data-a="menu" aria-label="Menu">≡</button></div>` + steps() + (V.paused ? lookUp("Paused", V.me.vip ? "Everyone's waiting on you." : "Snack break.") + (V.me.vip ? `<button class="btn g" data-a="send" data-t="pause">Carry on</button>` : "") : waiting ? lookUp("Sit tight", "You'll be dealt in on the next turn.") : SC[V.phase]());
+  app.innerHTML = `<div class="top">${avatar(p.av)}<span>${esc(p.name)}</span><span class="sc">${V.phase === "lobby" ? V.code : V.phase === "bust" && !ui.late ? "" : V.me.score}</span><button class="mn" data-a="menu" aria-label="Menu">≡</button></div>` + steps() + (V.hold ? lookUp("Hang on", "Waiting for " + V.hold.map(esc).join(", ") + " to come back.") + (V.me.vip ? `<button class="btn g" data-a="send" data-t="pause">Carry on without them</button>` : "") : V.paused ? lookUp("Paused", V.me.vip ? "Everyone's waiting on you." : "Snack break.") + (V.me.vip ? `<button class="btn g" data-a="send" data-t="pause">Carry on</button>` : "") : waiting ? lookUp("Sit tight", "You'll be dealt in on the next turn.") : SC[V.phase]());
   app.classList.toggle("in", fresh); if (fresh) scrollTo(0, 0); else scrollTo(0, y);
 }
 setInterval(() => { const b = $("#bar"), on = V && V.total && !V.paused && ["gut", "deal", "argue", "own", "claims", "finAsk"].includes(V.phase), l = on ? Math.max(0, V.left - (performance.now() - got)) : 0; b.firstChild.style.transform = `scaleX(${on ? l / V.total : 0})`; b.className = l < 8000 ? "hot" : ""; }, 100);
@@ -165,7 +167,7 @@ const ACT = {
   pick: (d) => { V.me.pick = +d.o; buzz(20); show(); send({ t: "pick", o: +d.o }); }, claim: () => send({ t: "claim", on: !V.me.note.claimed }), mate: (d) => send({ t: "mate", of: d.p }), vote: (d) => { V.me.votes[d.p] = d.y === "1"; show(); send({ t: "vote", of: d.p, yes: d.y === "1" }); },
   bust: () => { ui.bust = {}; bustSheet(); }, bof: (d) => { ui.bust = { of: d.p }; bustSheet(); }, bback: () => { ui.bust = {}; bustSheet(); }, bi: (d) => { ui.bust.i = +d.i; bustSheet(); }, bgo: () => { const b = ui.bust; closeSheet(); send({ t: "bust", of: b.of, i: b.i }); },
   fo: (d) => { ui.o = +d.o; show(); }, amt: (d) => { ui.amt = +d.n; show(); }, bet: () => send({ t: "bet", o: ui.o, amt: ui.amt }),
-  menu: () => { const on = !["lobby", "final"].includes(V.phase); openSheet(`<h1 class="l">Room ${V.code}</h1><button class="btn g" data-a="rules">How to play</button>${V.me.vip && on ? `<button class="btn" data-a="send" data-t="pause">${V.paused ? "Carry on" : "Pause for everyone"}</button><button class="btn p" data-a="send" data-t="skip">Skip ahead</button><button class="btn p" data-a="send" data-t="end">End game, back to lobby</button>` : ""}<button class="btn r" data-a="leave">Leave the room</button><button class="btn p sm" data-a="close">Close</button>`); }, leave: () => { me.room = null; save(); leave(); },
+  menu: () => { const on = !["lobby", "final"].includes(V.phase); openSheet(`<h1 class="l">Room ${V.code}</h1><button class="btn g" data-a="rules">How to play</button>${V.me.vip && on ? `<button class="btn" data-a="send" data-t="pause">${V.paused ? "Carry on" : "Pause for everyone"}</button><button class="btn p" data-a="send" data-t="skip">Skip ahead</button><button class="btn p" data-a="send" data-t="end">End game, back to lobby</button>` : ""}<button class="btn r" data-a="leave">Leave the room</button><button class="btn p sm" data-a="close">Close</button>`); }, leave: () => { send({ t: "bye" }); me.room = null; save(); setTimeout(leave, 120); },
 };
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (e.target === sheet) return closeSheet(); if (b && !b.disabled) ACT[b.dataset.a](b.dataset); });
 document.addEventListener("pointerdown", (e) => { const n = e.target.closest("[data-peek]"); if (!n) return; document.body.dataset.peek = n.dataset.peek; if (V && n.dataset.peek === "note") { if (V.phase === "learn" && V.me.learned === null) send({ t: "learn", v: 1 }); if (V.phase === "deal" && V.me.note && !V.me.note.seen) send({ t: "seen" }); } });
@@ -174,4 +176,4 @@ document.addEventListener("contextmenu", (e) => { if (e.target.closest("[data-pe
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "code") tryCode(e.target.value); if (e.key === "Enter" && e.target.id === "name") e.target.blur(); });
 document.addEventListener("input", (e) => { if (e.target.id === "name") me.name = e.target.value.trim().slice(0, 12); });
 
-draw(true); look(); if (params.get("r")) tryCode(params.get("r"));
+draw(true); look(); if (params.get("r")) tryCode(params.get("r")); else if (me.name && me.room && Date.now() - me.room.at < 20 * 60e3) fetch("/api/room/" + me.room.code).then((r) => r.json()).then((i) => { if (i.ok && i.seats && !V && me.room) tryCode(me.room.code); }).catch(() => {});

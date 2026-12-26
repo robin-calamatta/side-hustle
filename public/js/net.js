@@ -10,8 +10,13 @@ export function connect(path, { hello, onState, onError, onStatus }) {
     me.onclose = () => { if (me !== ws || dead) return; if (onStatus) onStatus(false); wait = setTimeout(open, Math.min(4000, 300 * Math.pow(1.6, tries++))); };
   }
   open();
-  beat = setInterval(() => { if (ws.readyState === 1) { if (Date.now() - seen > 25000) { ws.close(); } else ws.send('{"t":"ping"}'); } }, 9000);
-  const wake = () => { if (!document.hidden && !dead && ws.readyState > 1) { tries = 0; open(); } };
+  const drop = () => { const old = ws; old.onopen = old.onmessage = old.onclose = null; try { old.close(); } catch (e) {} if (onStatus) onStatus(false); open(); };
+  let began = Date.now(), last = ws;
+  beat = setInterval(() => { // Notice a dead line within seconds, instead of trusting the browser to say so.
+    if (ws !== last) { last = ws; began = Date.now(); }
+    if (ws.readyState === 1) { if (Date.now() - seen > 11000) drop(); else ws.send('{"t":"ping"}'); } else if (ws.readyState === 0 && Date.now() - began > 8000) drop();
+  }, 4000);
+  const wake = () => { if (document.hidden || dead) return; if (ws.readyState > 1 || Date.now() - seen > 9000) { tries = 0; drop(); } };
   document.addEventListener("visibilitychange", wake); addEventListener("online", wake);
   return { send(m) { if (ws.readyState === 1) ws.send(JSON.stringify(m)); }, close() { dead = true; clearInterval(beat); clearTimeout(wait); ws.close(); } };
 }

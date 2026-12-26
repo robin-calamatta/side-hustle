@@ -1,5 +1,5 @@
 // Lets the app open instantly and be installable. Bump the version when you change files.
-const V = "sh-4", SHELL = ["/", "/play", "/css/site.css", "/js/site.js", "/css/base.css", "/css/phone.css", "/js/phone.js", "/js/avatar.js", "/js/net.js", "/js/install.js", "/vendor/jsQR.js", "/icons/icon-192.png", "/fonts/bowlby-one-latin-400-normal.woff2", "/fonts/familjen-grotesk-latin-500-normal.woff2", "/fonts/familjen-grotesk-latin-700-normal.woff2", "/fonts/kalam-latin-700-normal.woff2"];
+const V = "sh-5", SHELL = ["/", "/play", "/css/site.css", "/js/site.js", "/css/base.css", "/css/phone.css", "/js/phone.js", "/js/avatar.js", "/js/net.js", "/js/install.js", "/js/ver.js", "/vendor/jsQR.js", "/icons/icon-192.png", "/fonts/bowlby-one-latin-400-normal.woff2", "/fonts/familjen-grotesk-latin-500-normal.woff2", "/fonts/familjen-grotesk-latin-700-normal.woff2", "/fonts/kalam-latin-700-normal.woff2"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
